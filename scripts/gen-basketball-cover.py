@@ -30,6 +30,7 @@ def chrome():
 
 # (article_slug, kicker, title_html, subtitle) — 新文章加封面：在這裡加一列再跑本腳本
 COVERS = [
+    ("nba-kings-two-wins-first-18", "NBA · 例行賽歷史", "國王開季<br>2 勝 16 敗", "前 18 場至多兩勝 · 38 個已完賽隊季"),
     ("nba-cup-defending-champions-group-stage", "NBA · 季中錦標賽", "NBA 盃衛冕軍<br>連三屆小組出局", "2024 湖人 · 2025 公鹿 · 2026 尼克"),
     ("nba-oldest-triple-double-2026", "NBA · 年齡紀錄", "詹姆斯 41 歲 330 天<br>最年長大三元", "例行賽年齡榜 · 馬龍與鄧肯的歷史對照"),
     ("nba-wembanyama-50-points-5-blocks-5-threes", "NBA · 單場數據", "溫班亞馬 50 分<br>5 阻攻 5 三分", "三場至少 50 分 · 得分與阻攻歷史對照"),
