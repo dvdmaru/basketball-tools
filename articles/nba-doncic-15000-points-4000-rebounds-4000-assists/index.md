@@ -43,7 +43,7 @@ topic_ref: "2026-12-04:K1"
 | 對鵜鶘前 | 533 | 15,702 | 4,496 | 4,376 | 695 |
 | 對鵜鶘後 | 534 | 15,747 | 4,508 | 4,387 | 700 |
 
-台北時間 4 月 1 日，唐西奇對騎士拿 42 分，超過賽前距離 15,000 分所差的 33 分。這天的 5 個籃板、12 次助攻也計入生涯累計，但在開球前兩項門檻就已越過。到了 12 月對鵜鶘，前三項早已過線，賽前抄截 695 次，同場第 5 次抄截才湊滿 700。表內賽前值與賽後值的差，逐欄對得上官方的單場數字。 [騎士戰前一場累計][luka3prev]・[騎士戰後累計][luka3]・[鵜鶘戰後累計][luka4]・[NBA 騎士戰技術統計][april]・[NBA 鵜鶘戰官方記錄表][box]
+台北時間 4 月 1 日，唐西奇對騎士拿 42 分，超過賽前距離 15,000 分所差的 33 分。這天的 5 個籃板、12 次助攻也計入生涯累計，但在開球前兩項門檻就已越過。到了 12 月對鵜鶘，前三項早已過線，賽前抄截 695 次，同場第 5 次抄截才湊滿 700。表內賽前值與賽後值的差，逐欄對得上官方的單場數字。 [騎士戰前一場累計][luka3prev]・[騎士戰後累計][luka3]・[鵜鶘戰前累計][luka4prev]・[鵜鶘戰後累計][luka4]・[NBA 騎士戰技術統計][april]・[NBA 鵜鶘戰官方記錄表][box]
 
 看某場「大三元」時也要把單場和生涯分開。45 分、12 籃板、11 助攻是在一場比賽內三欄都達兩位數。第 700 次抄截則是職業生涯從第一場到第 534 場的累積。這類比賽同時出現多個整數門檻，查表時先看統計層級。單季場均又是第三種口徑，分母是該季出賽數。 [單季場均 35 分的歷史對照](/articles/nba-35-point-scoring-seasons-doncic/)・[最年長大三元怎麼排](/articles/nba-oldest-triple-double-2026/)
 
@@ -84,10 +84,11 @@ topic_ref: "2026-12-04:K1"
 [oscar]: https://www.statmuse.com/nba/player/oscar-robertson-3116/game-log?seasonYear=1967
 [luka3]: https://www.statmuse.com/nba/ask/luka-doncic-total-points-rebounds-assists-steals-and-games-played-before-april-1-2026
 [lbj]: https://www.statmuse.com/nba/ask/lebron-james-total-points-rebounds-assists-steals-and-games-played-before-december-16-2010
-[lbjbox]: https://www.landofbasketball.com/nba_players_game_logs/2011/lebron_james.htm
-[bird]: https://www.landofbasketball.com/nba_players_game_logs/1988/larry_bird.htm
+[lbjbox]: https://basketball.realgm.com/nba/boxscore/2010-12-15/Cleveland-at-Miami/43652
+[bird]: https://basketball.realgm.com/nba/boxscore/1987-12-16/Utah-at-Boston/128327
 [russ]: https://www.statmuse.com/nba/ask/russell-westbrook-total-points-rebounds-assists-steals-and-games-played-before-april-3-2017
 [mj]: https://www.statmuse.com/nba/ask/michael-jordan-total-points-rebounds-assists-steals-and-games-played-before-april-17-1995
 [steals]: https://cdn.nba.com/teams/uploads/sites/1610612758/2023/10/2023-24SacramentoKingsMediaGuide.pdf#page=109
 [archive]: https://www.kaggle.com/datasets/eoinamoore/historical-nba-data
 [oscar495]: https://hoopsmatic.com/milestones/fastest/combos/
+[luka4prev]: https://www.statmuse.com/nba/ask/luka-doncic-total-points-rebounds-assists-steals-and-games-played-before-december-2-2026
