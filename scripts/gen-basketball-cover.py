@@ -30,6 +30,7 @@ def chrome():
 
 # (article_slug, kicker, title_html, subtitle) — 新文章加封面：在這裡加一列再跑本腳本
 COVERS = [
+    ("tpbl-team-scoring-record", "TPBL · 例行賽", "海神單場 143 分<br>TPBL 得分紀錄", "123 → 128 → 133 → 143"),
     ("nba-doncic-15000-points-4000-rebounds-4000-assists", "NBA · 生涯數據", "唐西奇第 513 場<br>三項門檻全達標", "15,000 分 · 4,000 籃板 · 4,000 助攻"),
     ("nba-kings-two-wins-first-18", "NBA · 例行賽歷史", "國王開季<br>2 勝 16 敗", "前 18 場至多兩勝 · 38 個已完賽隊季"),
     ("nba-cup-defending-champions-group-stage", "NBA · 季中錦標賽", "NBA 盃衛冕軍<br>連三屆小組出局", "2024 湖人 · 2025 公鹿 · 2026 尼克"),
