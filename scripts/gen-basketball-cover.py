@@ -30,6 +30,7 @@ def chrome():
 
 # (article_slug, kicker, title_html, subtitle) — 新文章加封面：在這裡加一列再跑本腳本
 COVERS = [
+    ("nba-cup-champions", "NBA · 季中錦標賽", "NBA 盃歷屆冠軍<br>比分與 MVP 對照", "2023–2026 · 從湖人到塞爾提克"),
     ("nba-gambling-cases", "NBA · 案件對照", "比斯利認罪<br>NBA 涉賭案對照", "法院進度與聯盟處分"),
     ("tpbl-team-scoring-record", "TPBL · 例行賽", "海神單場 143 分<br>TPBL 得分紀錄", "123 → 128 → 133 → 143"),
     ("nba-doncic-15000-points-4000-rebounds-4000-assists", "NBA · 生涯數據", "唐西奇第 513 場<br>三項門檻全達標", "15,000 分 · 4,000 籃板 · 4,000 助攻"),
