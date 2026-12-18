@@ -30,7 +30,7 @@ def chrome():
 
 # (article_slug, kicker, title_html, subtitle) — 新文章加封面：在這裡加一列再跑本腳本
 COVERS = [
-    ("nba-expansion-history", "NBA · 擴編史", "從 11 隊到 30 隊<br>NBA 加盟金怎麼漲？", "西雅圖與拉斯維加斯的兩筆帳"),
+    ("nba-expansion-history", "NBA · 擴編史", "NBA 擴編史<br>加盟金對照", "西雅圖與拉斯維加斯的兩筆帳"),
     ("tpbl-local-scoring-record", "TPBL · 例行賽", "阿巴西 37 分<br>本土單場得分紀錄", "林書豪、林書緯的 36 分怎麼來？"),
     ("nba-cup-champions", "NBA · 季中錦標賽", "NBA 盃歷屆冠軍<br>比分與 MVP 對照", "2023–2026 · 從湖人到塞爾提克"),
     ("nba-gambling-cases", "NBA · 案件對照", "比斯利認罪<br>NBA 涉賭案對照", "法院進度與聯盟處分"),
