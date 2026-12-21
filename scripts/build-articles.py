@@ -2591,6 +2591,52 @@ BB_GAMES_CSS = """
 BB_HOME_CSS += BB_GAMES_CSS  # 首頁與所有吃 BB_HOME_CSS 的內頁（/standings/ 等）都要有賽程表樣式
 
 
+def hbl_stage_status(official, completed, total, live=0):
+    """HBL 單一階段的狀態（COMPLETED／IN_PROGRESS／其餘沿用官網值）。
+
+    官網 division 的 status 欄位不可靠：2026-12-20 男生組複賽 34／34 場已打完仍標 NOT_STARTED。
+    所以以逐場完賽數為準，官網值只在場次數判斷不出來時才採用。
+    頁面上所有「這個階段打到哪」的文字都走這裡，才不會標籤和完賽數各說各話。
+    """
+    official = str(official or "").upper()
+    completed, total, live = int(completed or 0), int(total or 0), int(live or 0)
+    if official == "COMPLETED" or (total and completed >= total):
+        return "COMPLETED"   # 官網已標完賽照採（少數場次取消時完賽數會小於總場數）
+    if completed or live:
+        return "IN_PROGRESS"
+    return official
+
+
+def hbl_effective_stages(snap):
+    """回傳 snap["stages"] 的副本，每個階段的 status 已換成 hbl_stage_status 的結果。
+    有逐場賽程（schedule）時一併算進行中的場次，讓各階段一覽與逐場對戰表同口徑。"""
+    schedule = (snap or {}).get("schedule") or {}
+    out = {}
+    for key, group in ((snap or {}).get("stages") or {}).items():
+        by_name = {s.get("name"): s for s in schedule.get(key) or []}
+        divisions = []
+        for stage in group.get("divisions") or []:
+            games = (by_name.get(stage.get("name")) or {}).get("games") or []
+            live = sum(1 for g in games if g.get("status") == "IN_PROGRESS")
+            divisions.append({**stage, "status": hbl_stage_status(
+                stage.get("status"), stage.get("completed"), stage.get("games"), live)})
+        out[key] = {**group, "divisions": divisions}
+    return out
+
+
+def hbl_current_stage(divisions):
+    """「目前階段」：先找進行中的；沒有就取第一個還沒打完的；全打完則取最後一個。
+    傳入的 divisions 必須已經過 hbl_effective_stages。"""
+    if not divisions:
+        return None
+    for wanted in (lambda s: s.get("status") == "IN_PROGRESS",
+                   lambda s: s.get("status") != "COMPLETED"):
+        hit = next((s for s in divisions if wanted(s)), None)
+        if hit:
+            return hit
+    return divisions[-1]
+
+
 def _hbl_four_html(div):
     """HBL 四強卡（mock .four）。div = fetch-hbl divisions[boys|girls]。"""
     rank_zh = {1: "冠軍", 2: "亞軍", 3: "季軍", 4: "殿軍"}
@@ -2727,12 +2773,13 @@ def render_sport_index(articles: list, site: dict, sport_label: str) -> str:
     elif hbl and hbl.get("divisions"):
         # 學年度進行中（尚無總決賽）：不推名次、不推冠軍，只列目前階段與完成場數，連到逐場對戰表。
         items = ""
+        hbl_stages = hbl_effective_stages(hbl)
         for k in ("boys", "girls"):
-            group = (hbl.get("stages") or {}).get(k) or {}
+            group = hbl_stages.get(k) or {}
             divs = group.get("divisions") or []
             if not divs:
                 continue
-            cur = next((s for s in divs if s.get("status") == "IN_PROGRESS"), divs[-1])
+            cur = hbl_current_stage(divs)
             span = cur.get("first_date", "")
             if cur.get("last_date") and cur.get("last_date") != span:
                 span += f"～{cur['last_date']}"
