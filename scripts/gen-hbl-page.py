@@ -209,6 +209,9 @@ def schedule_sections(schedule, season_label):
             if not games:
                 continue
             done = sum(1 for g in games if g.get("status") == "COMPLETED")
+            live = sum(1 for g in games if g.get("status") == "IN_PROGRESS")
+            # 狀態與完賽數同源（ba.hbl_stage_status），不直接照抄官網 division 的 status。
+            status = ba.hbl_stage_status(stage.get("status"), done, len(games), live)
             rows = ""
             for g in games:
                 if g.get("status") == "COMPLETED" and g.get("home_score") is not None:
@@ -221,7 +224,7 @@ def schedule_sections(schedule, season_label):
                          f'<td>{html_lib.escape(g.get("home", ""))} vs {html_lib.escape(g.get("away", ""))}</td>'
                          f'<td>{html_lib.escape(score)}</td><td>{html_lib.escape(g.get("venue", ""))}</td></tr>')
             out += (f'<h3>{html_lib.escape(group_label)}・{html_lib.escape(stage.get("name", ""))}'
-                    f'（{html_lib.escape(_stage_status(stage.get("status")))}，已完成 {done}／{len(games)} 場）</h3>'
+                    f'（{html_lib.escape(_stage_status(status))}，已完成 {done}／{len(games)} 場）</h3>'
                     '<div class="tbl-scroll"><table class="hist"><thead><tr><th>日期</th><th>時間</th>'
                     '<th>對戰</th><th>比分</th><th>場地</th></tr></thead>'
                     f'<tbody>{rows}</tbody></table></div>')
@@ -254,19 +257,22 @@ def previous_section(prev):
 
 
 def current_stage_text(stages):
-    """進行中學年度的目前階段一句話（供 hero／FAQ／首頁），由 stages 快照衍生。"""
+    """進行中學年度的目前階段一句話（供 hero／meta description／FAQ）。
+    stages 必須是 ba.hbl_effective_stages() 的結果：狀態已依完賽數校正，與逐場對戰表的標題同口徑。"""
     parts = []
     for key in ("boys", "girls"):
         group = (stages or {}).get(key) or {}
         divs = group.get("divisions") or []
-        if not divs:
+        cur = ba.hbl_current_stage(divs)
+        if not cur:
             continue
-        cur = next((s for s in divs if s.get("status") == "IN_PROGRESS"), divs[-1])
         span = cur.get("first_date", "")
         if cur.get("last_date") and cur.get("last_date") != span:
             span += f"～{cur['last_date']}"
         venues = "、".join(cur.get("venues") or [])
-        parts.append(f'{group.get("label", "")}{cur.get("name", "")}{_stage_status(cur.get("status"))}'
+        progress = (f'，已完成 {cur.get("completed", 0)}／{cur.get("games", 0)} 場'
+                    if cur.get("status") == "IN_PROGRESS" and cur.get("games") else "")
+        parts.append(f'{group.get("label", "")}{cur.get("name", "")}{_stage_status(cur.get("status"))}{progress}'
                      + (f"（{span}" + (f"，{venues}" if venues else "") + "）" if span else ""))
     return "；".join(parts)
 
@@ -323,7 +329,7 @@ def build_page(snap, hist):
     asof = snap.get("asof_taipei_date", "")
     canonical = f"{BASE}/hbl/"
     dvs = snap.get("divisions", {})
-    stages = snap.get("stages", {})
+    stages = ba.hbl_effective_stages(snap)   # 狀態依完賽數校正；hero、description、FAQ 共用這一份
     results = snap.get("results", {})
     next_season = snap.get("next_season")
     final = bool(snap.get("final"))
