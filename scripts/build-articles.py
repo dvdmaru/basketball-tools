@@ -792,7 +792,7 @@ BB_NAV_JS = """
 # 2026-12-24 頁內行為事件（GA4 自訂事件；站群日報「頁內行為」區讀這兩個名字，改名會斷前後對照）：
 #   standings_tab_switch＝訪客切換聯盟／東西區分頁（首頁、/standings/、/tw/），參數 tab_id 是分頁鈕的 id。
 #   schedule_view＝逐場賽程或賽果表（table[data-schedule]）停在畫面中段滿 3 秒，每次載入只送一次；
-#     分頁在背景不計時。/hbl/ 沒有可點的控制項，但逐場賽程就是訪客來拿的東西，所以量「看到」。
+#     分頁在背景不計時，首頁不標（賽程在首屏，不動也會觸發）。/hbl/ 沒有可點的控制項，但逐場賽程就是訪客來拿的東西，所以量「看到」。
 # 只送固定字串，不讀任何輸入內容；頁面沒掛 GA（ga_id 未設）時 gtag 不存在，直接不送。
 BB_EVENTS_JS = """
 (function(){
@@ -2582,6 +2582,8 @@ def bb_nba_games_html(snap, days=("yesterday", "today", "tomorrow"), compact=Fal
     if not snap or not snap.get("days"):
         return ""
     out = ""
+    # 首頁的今日賽程就在首屏，載入 3 秒必觸發 schedule_view（＝瀏覽量），所以只標 /standings/ 的完整版
+    mark = "" if compact else " data-schedule"
     for i, day in enumerate(snap["days"][:3]):
         if compact and i == 2:
             continue
@@ -2606,7 +2608,7 @@ def bb_nba_games_html(snap, days=("yesterday", "today", "tomorrow"), compact=Fal
             cup = ' <span class="abbr">Cup</span>' if g.get("cup") else ""
             rows += (f'<tr><td class="l">{html_lib.escape(g.get("away_zh", ""))} @ {html_lib.escape(g.get("home_zh", ""))}{cup}</td>'
                      f'<td>{mid}</td></tr>')
-        body = (f'<table class="std-table games" data-schedule><tbody>{rows}</tbody></table>' if rows
+        body = (f'<table class="std-table games"{mark}><tbody>{rows}</tbody></table>' if rows
                 else '<div class="tbl-cap">沒有比賽</div>')
         out += (f'<div class="games-day"><h4>{label}'
                 f'<span class="n">{len(games)} 場</span></h4>{body}</div>')

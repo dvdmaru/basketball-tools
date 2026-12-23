@@ -36,10 +36,16 @@ class EventWiringTests(unittest.TestCase):
         self.assertNotIn("schedule_view", ba.theme_switch_js({"default_theme": "grass"}))
 
     def test_game_tables_are_marked(self):
-        """四個逐場賽程表都要有 data-schedule；其他表（名次、歷屆）不標，否則 schedule_view 會混進別的意思。"""
-        for fname in ("build-articles.py", "gen-tw-standings.py", "gen-nba-cup.py", "gen-hbl-page.py"):
+        """逐場賽程表都要有 data-schedule；其他表（名次、歷屆）不標，否則 schedule_view 會混進別的意思。"""
+        for fname in ("gen-tw-standings.py", "gen-nba-cup.py", "gen-hbl-page.py"):
             src = (ROOT / "scripts" / fname).read_text(encoding="utf-8")
             self.assertEqual(len(re.findall(r'<table class="[^"]*" data-schedule>', src)), 1, fname)
+
+    def test_home_games_are_not_marked(self):
+        """首頁賽程在首屏，標了就會每次載入都送 schedule_view；/standings/ 的完整版才標。"""
+        snap = {"days": [{"date": "2026-12-24", "games": [{"status": "SCHEDULED", "time": "08:00"}]}]}
+        self.assertIn("data-schedule", ba.bb_nba_games_html(snap))
+        self.assertNotIn("data-schedule", ba.bb_nba_games_html(snap, compact=True))
 
     def test_csp_allows_both_ga4_hosts(self):
         """*.analytics.google.com 不涵蓋裸網域；少一個，事件會被瀏覽器擋掉、頁面上看不出來。"""
