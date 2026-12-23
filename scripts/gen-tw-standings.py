@@ -133,7 +133,7 @@ def _games_table(rows, title, done):
     mid_h = "比分" if done else "開賽"
     return (f'<h3 class="games-h">{html_lib.escape(title)}</h3>'
             '<div class="scroll-hint">← 左右滑動看完整欄位 →</div>'
-            f'<table class="std-table games"><thead><tr><th>日期</th><th class="l">主隊</th>'
+            f'<table class="std-table games" data-schedule><thead><tr><th>日期</th><th class="l">主隊</th>'
             f'<th>{mid_h}</th><th class="l">客隊</th><th class="l">場館</th></tr></thead>'
             f'<tbody>{trs}</tbody></table>')
 

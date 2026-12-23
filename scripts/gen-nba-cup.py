@@ -119,7 +119,7 @@ def group_block(group):
             '<th>勝</th><th>敗</th><th>淨勝分</th><th>總得分</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>{tie}'
             '<details><summary class="tbl-cap">各場（台北時間）</summary>'
-            '<div class="tbl-scroll"><table class="games"><thead><tr><th>日期</th><th>對戰（客 @ 主）</th><th>比分／開賽</th></tr></thead>'
+            '<div class="tbl-scroll"><table class="games" data-schedule><thead><tr><th>日期</th><th>對戰（客 @ 主）</th><th>比分／開賽</th></tr></thead>'
             f'<tbody>{games}</tbody></table></div></details></div>')
 
 
