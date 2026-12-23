@@ -789,6 +789,41 @@ BB_NAV_JS = """
 """
 
 
+# 2026-12-24 頁內行為事件（GA4 自訂事件；站群日報「頁內行為」區讀這兩個名字，改名會斷前後對照）：
+#   standings_tab_switch＝訪客切換聯盟／東西區分頁（首頁、/standings/、/tw/），參數 tab_id 是分頁鈕的 id。
+#   schedule_view＝逐場賽程或賽果表（table[data-schedule]）停在畫面中段滿 3 秒，每次載入只送一次；
+#     分頁在背景不計時，首頁不標（賽程在首屏，不動也會觸發）。/hbl/ 沒有可點的控制項，但逐場賽程就是訪客來拿的東西，所以量「看到」。
+# 只送固定字串，不讀任何輸入內容；頁面沒掛 GA（ga_id 未設）時 gtag 不存在，直接不送。
+BB_EVENTS_JS = """
+(function(){
+  function ga(name,p){ if(typeof window.gtag==="function") window.gtag("event",name,p||{}); }
+  document.addEventListener("change",function(e){
+    var i=e.target;
+    if(i && i.type==="radio" && i.closest(".tabs")) ga("standings_tab_switch",{tab_id:i.id});
+  });
+  var tables=document.querySelectorAll("table[data-schedule]");
+  if(!tables.length || !("IntersectionObserver" in window)) return;
+  var visible=[], timer=null, done=false;
+  function check(){
+    var on=visible.length>0 && !document.hidden;
+    if(on && !timer && !done){
+      timer=setTimeout(function(){ done=true; io.disconnect(); ga("schedule_view"); },3000);
+    }else if(!on && timer){ clearTimeout(timer); timer=null; }
+  }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      var k=visible.indexOf(e.target);
+      if(e.isIntersecting && k<0) visible.push(e.target);
+      if(!e.isIntersecting && k>=0) visible.splice(k,1);
+    });
+    check();
+  },{rootMargin:"-25% 0px -25% 0px"});
+  tables.forEach(function(t){ io.observe(t); });
+  document.addEventListener("visibilitychange",check);
+})();
+"""
+
+
 def theme_switch_html(site: dict = None) -> str:
     """Color switcher. Legacy soccer fallback -> light 7-dot palette. Basketball -> 空字串
     （v2 切換器已內建於 site_header_html 的 dots）。"""
@@ -801,11 +836,11 @@ def theme_switch_html(site: dict = None) -> str:
 def theme_switch_js(site: dict = None) -> str:
     """Theme init/persist JS. Legacy soccer fallback -> light palette (key wc-theme).
     Basketball -> dark/light 家族（key bk-theme，click handler，preload 已處理初始套用）
-    ＋導覽收合的增強 JS（BB_NAV_JS）——併在同一個 <script> 回傳，六個頁殼不用各自多接一條。"""
+    ＋導覽收合的增強 JS（BB_NAV_JS）＋頁內行為事件（BB_EVENTS_JS）——併在同一個 <script> 回傳，六個頁殼不用各自多接一條。"""
     site = site or SOCCER_SITE
     if site.get("default_theme", "grass") not in BB_THEME_KEYS:
         return THEME_SWITCH_JS
-    return BB_THEME_SWITCH_JS + BB_NAV_JS
+    return BB_THEME_SWITCH_JS + BB_NAV_JS + BB_EVENTS_JS
 
 
 def theme_preload_js(site: dict = None) -> str:
@@ -2547,6 +2582,8 @@ def bb_nba_games_html(snap, days=("yesterday", "today", "tomorrow"), compact=Fal
     if not snap or not snap.get("days"):
         return ""
     out = ""
+    # 首頁的今日賽程就在首屏，載入 3 秒必觸發 schedule_view（＝瀏覽量），所以只標 /standings/ 的完整版
+    mark = "" if compact else " data-schedule"
     for i, day in enumerate(snap["days"][:3]):
         if compact and i == 2:
             continue
@@ -2571,7 +2608,7 @@ def bb_nba_games_html(snap, days=("yesterday", "today", "tomorrow"), compact=Fal
             cup = ' <span class="abbr">Cup</span>' if g.get("cup") else ""
             rows += (f'<tr><td class="l">{html_lib.escape(g.get("away_zh", ""))} @ {html_lib.escape(g.get("home_zh", ""))}{cup}</td>'
                      f'<td>{mid}</td></tr>')
-        body = (f'<table class="std-table games"><tbody>{rows}</tbody></table>' if rows
+        body = (f'<table class="std-table games"{mark}><tbody>{rows}</tbody></table>' if rows
                 else '<div class="tbl-cap">沒有比賽</div>')
         out += (f'<div class="games-day"><h4>{label}'
                 f'<span class="n">{len(games)} 場</span></h4>{body}</div>')

@@ -225,7 +225,7 @@ def schedule_sections(schedule, season_label):
                          f'<td>{html_lib.escape(score)}</td><td>{html_lib.escape(g.get("venue", ""))}</td></tr>')
             out += (f'<h3>{html_lib.escape(group_label)}・{html_lib.escape(stage.get("name", ""))}'
                     f'（{html_lib.escape(_stage_status(status))}，已完成 {done}／{len(games)} 場）</h3>'
-                    '<div class="tbl-scroll"><table class="hist"><thead><tr><th>日期</th><th>時間</th>'
+                    '<div class="tbl-scroll"><table class="hist" data-schedule><thead><tr><th>日期</th><th>時間</th>'
                     '<th>對戰</th><th>比分</th><th>場地</th></tr></thead>'
                     f'<tbody>{rows}</tbody></table></div>')
     if not out:
