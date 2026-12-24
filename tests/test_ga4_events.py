@@ -57,6 +57,16 @@ class EventWiringTests(unittest.TestCase):
                      "https://analytics.google.com"):
             self.assertIn(host, connect)
 
+    def test_csp_allows_cloudflare_analytics_script(self):
+        """Cloudflare 自動注入的流量統計；少了它後台沒有本站資料，頁面上看不出來。
+        回傳走本站 /cdn-cgi/rum（connect-src 'self'），所以只放 script-src。"""
+        csp = next(l for l in (PUB / "_headers").read_text(encoding="utf-8").splitlines()
+                   if "Content-Security-Policy:" in l)
+        d = {x.split()[0]: x.split()[1:] for x in csp.split(":", 1)[1].split(";") if x.strip()}
+        host = "https://static.cloudflareinsights.com"
+        self.assertEqual([k for k, v in d.items() if host in v], ["script-src"])
+        self.assertIn("'self'", d["connect-src"])
+
 
 if __name__ == "__main__":
     unittest.main()
