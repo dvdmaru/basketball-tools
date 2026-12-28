@@ -226,6 +226,7 @@ def main():
     run(script("gen-nba-standings.py"), "gen NBA standings page")
     run(script("gen-nba-cup.py"), "gen NBA Cup page")
     run(script("gen-tw-standings.py"), "gen TW hoops page")
+    run(script("gen-tpbl-schedule.py"), "gen TPBL schedule page")
     run(script("gen-hbl-page.py"), "gen HBL page")
     run(script("gen-basketball-data-hub.py"), "gen data hub")
 

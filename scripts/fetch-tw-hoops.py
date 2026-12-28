@@ -22,6 +22,8 @@ standings row keys 對齊 build-articles._dash_simple_standings：
   （2026-10-26：開季 10 天只有 5 隊有紀錄＋PLG 空表，合計 5 列對上季 11 列跌破 50% 被守門拒寫）。
 recent_results／upcoming（僅 tpbl；隊伍層）每一列：
   {date, time, home, away, home_score, away_score, venue, status}
+另寫 leagues/tpbl-schedule-<season>.json：TPBL 例行賽全部排定場次（同一列格式）＋各隊主場售票頁，
+給 /tpbl-schedule/ 用。同一次 API 回應產出，不另打網路。
 carried_from（可有）：同季某源回空表時沿用前一份該聯盟資料，記那份的台北日期。
 """
 import datetime
@@ -109,7 +111,27 @@ def _tpbl_finals(by_div: dict, reg_div) -> tuple:
     return champ, f"總冠軍賽 {fw[champ]}:{fw.get(loser, 0)} 勝{loser}"
 
 
-def fetch_tpbl(today=None):
+def _tpbl_schedule(games: list, season_label: str, today) -> dict:
+    """例行賽全部排定場次（例行賽＝排定場次最多的 division，與 fetch_tpbl 同一判準）。
+    對手未定的場次（沒有隊名）不列；場館空白照留空字串，由頁面標「未公布」，不替它猜主場。"""
+    by_div = {}
+    for g in games:
+        by_div.setdefault(g["division_id"], []).append(g)
+    reg = max(by_div.values(), key=len)
+    rows = [r for r in map(_tpbl_game_row, reg) if r["home"] and r["away"]]
+    tickets = {}
+    for g in reg:
+        url = str((g.get("meta") or {}).get("ticket_url") or "")
+        name = (g.get("home_team") or {}).get("name")
+        if name and url.startswith("https://"):
+            tickets.setdefault(name, url)
+    return {"season": season_label, "asof_taipei_date": str(today or ""),
+            "source": "整理自 TPBL 官網公開資料（api.tpbl.basketball，非官方文件化介面）",
+            "games": sorted(rows, key=lambda r: (r["date"], r["time"], r["home"])),
+            "tickets": tickets}
+
+
+def fetch_tpbl(today=None, schedule_out=None):
     seasons = json.loads(curl("https://api.tpbl.basketball/api/seasons"))
     season = sorted(seasons, key=lambda s: s.get("started_at", ""))[-1]
     name = season.get("name", "")  # e.g. "2025-2026 賽季"
@@ -118,6 +140,8 @@ def fetch_tpbl(today=None):
     games = json.loads(curl(f"https://api.tpbl.basketball/api/seasons/{season['id']}/games"))
     done = [g for g in games if g.get("status") == "COMPLETED"
             and g.get("home_team", {}).get("won_score") is not None]
+    if schedule_out is not None and games:
+        schedule_out.update(_tpbl_schedule(games, season_label, today))
 
     # 新賽季已建立、但尚無完成賽事是合法狀態；不能因 max(empty) 讓 PLG 也跟著失敗。
     if not done:
@@ -192,12 +216,12 @@ def _tpbl_game_row(g: dict) -> dict:
     venue = g.get("venue")
     venue_name = venue.get("name", "") if isinstance(venue, dict) else (venue or "")
     done = g.get("status") == "COMPLETED" and h.get("won_score") is not None
-    return {"date": str(g.get("game_date", ""))[:10],
+    return {"date": str(g.get("game_date") or "")[:10],
             "time": str(g.get("game_time") or "")[:5],
             "home": h.get("name", ""), "away": a.get("name", ""),
             "home_score": h.get("won_score") if done else None,
             "away_score": a.get("won_score") if done else None,
-            "venue": venue_name or "",
+            "venue": (venue_name or "").strip(),
             "status": "COMPLETED" if done else "SCHEDULED"}
 
 
@@ -351,11 +375,16 @@ def main():
         print(json.dumps({"asof_taipei_date": today, "season": label, "league": league}, ensure_ascii=False))
         return
     errors = []
+    schedule = {}
     try:
-        season_label, tpbl, season_over = fetch_tpbl(today)
+        season_label, tpbl, season_over = fetch_tpbl(today, schedule)
     except Exception as e:
         errors.append(f"TPBL：{e}")
         season_label, tpbl, season_over = "", None, False
+    if schedule.get("games"):
+        # 賽程表獨立一檔：寫入失敗（筆數驟減）只留舊檔，不影響戰績快照。
+        snapshot_guard.guarded_write(OUT_DIR / f"tpbl-schedule-{schedule['season']}.json", schedule,
+                                     lambda d: len(d.get("games") or []), label="TPBL schedule", max_drop=0.1)
     try:
         # TPBL 不可用時仍嘗試 PLG；PLG 的冠軍 facts 會因未知賽季而安全停用。
         plg = fetch_plg(season_label)

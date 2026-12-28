@@ -33,7 +33,28 @@ SITE = ba.SITES.get("basketball")
 BASE = SITE["base"]
 
 
-def _shell(title, desc, canonical, jsonld, body):
+# 逐場表（/tw/ 近期賽果賽程、/tpbl-schedule/ 共用）：桌機一列一場；手機一場兩行，不橫向捲動。
+GAMES_CSS = """
+.std-table.games{width:100%;max-width:860px;border-collapse:collapse;font-size:14.5px}
+.std-table.games th,.std-table.games td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.std-table.games th{font-size:12.5px;color:var(--fg-mute)}
+.std-table.games th:nth-child(3),.std-table.games td:nth-child(3){text-align:center}
+.std-table.games tr[hidden]{display:none}
+@media(max-width:640px){
+.std-table.games,.std-table.games tbody{display:block}
+.std-table.games thead{display:none}
+.std-table.games tr:not([hidden]){display:grid;grid-template-columns:1fr 84px 1fr;gap:3px 6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.std-table.games td{padding:0;border:0;white-space:normal}
+.std-table.games td:nth-child(1){grid-area:1/1/2/2;color:var(--fg-mute);font-size:13px}
+.std-table.games td:nth-child(5){grid-area:1/2/2/4;text-align:right;color:var(--fg-mute);font-size:13px}
+.std-table.games td:nth-child(2){grid-area:2/1/3/2}
+.std-table.games td:nth-child(3){grid-area:2/2/3/3}
+.std-table.games td:nth-child(4){grid-area:2/3/3/4;text-align:right}
+}
+"""
+
+
+def _shell(title, desc, canonical, jsonld, body, nav_key="tw", extra_css=""):
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant" data-theme="{SITE['default_theme']}">
 <head>
@@ -64,12 +85,11 @@ def _shell(title, desc, canonical, jsonld, body):
 #t-plg:checked~.tablist label[for=t-plg]{{color:var(--fg);border-bottom-color:var(--accent)}}
 #t-tpbl:checked~#p-tpbl,#t-plg:checked~#p-plg{{display:block}}
 .games-h{{font-size:1rem;margin:1.25rem 0 .4rem;color:var(--fg)}}
-.std-table.games td{{white-space:nowrap}}
-.tbl-cap.carried{{color:var(--accent)}}
-</style>
+{GAMES_CSS}.tbl-cap.carried{{color:var(--accent)}}
+{extra_css}</style>
 </head>
 <body>
-{ba.site_header_html('tw', SITE)}
+{ba.site_header_html(nav_key, SITE)}
 <main class="wrap">
 {body}
 </main>
@@ -132,7 +152,6 @@ def _games_table(rows, title, done):
                 f'<td class="l">{html_lib.escape(r.get("venue", ""))}</td></tr>')
     mid_h = "比分" if done else "開賽"
     return (f'<h3 class="games-h">{html_lib.escape(title)}</h3>'
-            '<div class="scroll-hint">← 左右滑動看完整欄位 →</div>'
             f'<table class="std-table games" data-schedule><thead><tr><th>日期</th><th class="l">主隊</th>'
             f'<th>{mid_h}</th><th class="l">客隊</th><th class="l">場館</th></tr></thead>'
             f'<tbody>{trs}</tbody></table>')
@@ -155,7 +174,7 @@ def started_notice(league_key, season, today=None):
     return f"{op.get('label') or season}已於 {opens.isoformat()} 開打；本季戰績尚未自官網公開資料入庫，入庫後本頁自動更新。"
 
 
-def league_panel(lg, season, asof, source_note, final=False, pre=None, started=None):
+def league_panel(lg, season, asof, source_note, final=False, pre=None, started=None, has_schedule=False):
     band = ""
     if pre:
         band += f'<p class="tbl-cap preseason">{html_lib.escape(pre["text"])}</p>'
@@ -180,6 +199,8 @@ def league_panel(lg, season, asof, source_note, final=False, pre=None, started=N
                 f'快照 {asof} · {html_lib.escape(source_note)}。開季日以聯盟官方公告為準。</p>')
     games = (_games_table(lg.get("recent_results") or [], "近期賽果（近 7 天）", True)
              + _games_table(lg.get("upcoming") or [], "近期賽程（7 天內）", False))
+    if games and has_schedule:
+        games += '<div class="tbl-cap">整季每一場的日期、時間與場館見 <a href="/tpbl-schedule/">TPBL 完整賽程表</a>。</div>'
     return band + hint + ba._std_table_v2(lg.get("standings", []), km) + cap + games
 
 
@@ -207,7 +228,7 @@ def build_page(snap):
         '<input type="radio" name="lg" id="t-tpbl" checked>'
         '<input type="radio" name="lg" id="t-plg">'
         f'<div class="tablist"><label for="t-tpbl">{_lbl("TPBL", tpbl)}</label><label for="t-plg">{_lbl("P. LEAGUE+", plg)}</label></div>'
-        f'<div class="panel" id="p-tpbl">{league_panel(tpbl, season, asof, "整理自 TPBL 官網公開資料（非官方文件化介面）", final, pre_tpbl, started_tpbl)}</div>'
+        f'<div class="panel" id="p-tpbl">{league_panel(tpbl, season, asof, "整理自 TPBL 官網公開資料（非官方文件化介面）", final, pre_tpbl, started_tpbl, has_schedule=True)}</div>'
         f'<div class="panel" id="p-plg">{league_panel(plg, season, asof, "整理自 PLG 官網戰績頁", final, pre_plg, started_plg)}</div>'
         '</div>')
     note = ('<div class="tbl-cap">兩聯盟均未提供官方文件化 API，資料屬非官方整理；'

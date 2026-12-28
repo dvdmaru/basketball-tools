@@ -31,6 +31,7 @@
 | `nba-cup-<season>.json`（2026-10-26 起） | `season`／`label`／`asof_taipei_date`／`source`／`config_sources`／`group_play`／`knockout`／`tiebreak`／`groups[]`／`wildcards`／`unassigned` | — | — |
 | └ `groups[]` 每一組 | `conference`／`name`／`tie_note`／`standings[]`（`abbr`／`name_zh`／`wins`／`losses`／`played`／`diff`／`points`）／`games[]`（同 nba-games 的場次欄位＋`ot`，無 `venue`／`cup`） | — | — |
 | `tw-hoops-<date>.json` | `asof_taipei_date`／`season`／`final`／`leagues.tpbl`／`leagues.plg` | 各聯盟 `champion_zh`／`finals_note`／`regular_season_games`／`recent_results[]`／`upcoming[]`（後三者僅 tpbl 有）／`carried_from`（同季某源回空表時沿用前一份該聯盟資料，記那份的日期；源正常時不存在） | — |
+| `tpbl-schedule-<season>.json` | `season`／`asof_taipei_date`／`source`／`games[]`（例行賽全部排定場次，列格式同 `recent_results[]`）／`tickets`（主場隊名 → 官網提供的售票頁） | — | — |
 | └ `standings[]` 每一列 | `rank`／`team_name`／`win`／`lose`／`pct`／`games_behind` | — | — |
 | └ `recent_results[]`／`upcoming[]` 每一列 | `date`／`time`／`home`／`away`／`home_score`／`away_score`／`venue`／`status`（未完賽比分為 null） | — | **球員層欄位** |
 | `hbl-<season>-<date>.json` | `asof_taipei_date`／`season_label`／`final`／`divisions.boys`／`divisions.girls` | 各組 `champion`／`final_note`；`stages`（官方各階段隊伍層摘要）／`results`（準決賽、總決賽隊伍層賽果與晉級名單）／`next_season`（新學年度尚無 division 時的官方報名隊數）／`schedule`（**進行中學年度**才有：甲級男女各階段逐場對戰表 `{name, status, games[]}`）／`previous_season`（進行中學年度才有：上一學年度終局的 `season_label` 與各組 `label`／`champion`／`final_note`） | **任何球員層欄位**（見 §2-1） |
