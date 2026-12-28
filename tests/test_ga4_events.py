@@ -37,7 +37,7 @@ class EventWiringTests(unittest.TestCase):
 
     def test_game_tables_are_marked(self):
         """逐場賽程表都要有 data-schedule；其他表（名次、歷屆）不標，否則 schedule_view 會混進別的意思。"""
-        for fname in ("gen-tw-standings.py", "gen-nba-cup.py", "gen-hbl-page.py"):
+        for fname in ("gen-tw-standings.py", "gen-nba-cup.py", "gen-hbl-page.py", "gen-tpbl-schedule.py"):
             src = (ROOT / "scripts" / fname).read_text(encoding="utf-8")
             self.assertEqual(len(re.findall(r'<table class="[^"]*" data-schedule>', src)), 1, fname)
 

@@ -33,7 +33,8 @@ class TestArticleTopics(unittest.TestCase):
             meta, _body = ba.parse_frontmatter(path.read_text(encoding="utf-8"))
             cls.articles.append({"slug": path.parent.name, "meta": meta})
         # The assertions below inspect the generated site, not a stale checked-in artifact.
-        ba.build()
+        # 用最遠的日期產出全部文章：排定未來上線的稿子在 PR 階段就要驗過，不能等到那天才發現壞掉。
+        ba.build(as_of="9999-12-31")
 
     def test_all_articles_have_registered_topics(self):
         # 下限而非等號：文章數會隨每批新文成長，寫死會變成 staleness 炸彈（10/13 第 87 篇即觸發）。

@@ -35,6 +35,13 @@
         "desc": "TPBL 與 P. LEAGUE+ 戰績對照"
       },
       {
+        "label": "TPBL 賽程",
+        "href": "/tpbl-schedule/",
+        "key": "tpbl-schedule",
+        "group": "data",
+        "desc": "整季每一場的日期、時間與場館"
+      },
+      {
         "label": "NBA Cup",
         "href": "/nba-cup/",
         "key": "nba-cup",

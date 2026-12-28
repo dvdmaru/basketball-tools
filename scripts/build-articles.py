@@ -43,6 +43,8 @@ import shutil
 import sys
 import datetime
 import json
+import os
+import zoneinfo
 import glob
 import unicodedata
 import html as html_lib
@@ -121,6 +123,33 @@ def load_draft_excludes() -> set:
 
 
 DRAFT_EXCLUDE = load_draft_excludes()
+
+
+# ---------- scheduled publishing（到日期才上線，2026-12-28） ----------
+# frontmatter 的 `date` 晚於台北今天 → 這次 build 完全不產出（頁面、列表、sitemap、feed、llms.txt、
+# 延伸閱讀都沒有），到了那天由每日排程（台灣 12:00）重建時自動上線，不必再合一次 PR。
+# 別篇文章若已寫了連到它的連結，先還原成純文字，否則上線前就是一條 404（unlink_pending）。
+# 本機預覽全部文章：ARTICLES_AS_OF=9999-12-31 python3 scripts/build-articles.py
+def build_as_of() -> str:
+    """這次 build 的「今天」（台北日期字串）；環境變數 ARTICLES_AS_OF 可覆寫供預覽。格式錯就停，不猜。"""
+    raw = os.environ.get("ARTICLES_AS_OF", "").strip()
+    if raw:
+        return datetime.date.fromisoformat(raw).isoformat()
+    return datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Taipei")).date().isoformat()
+
+
+def is_scheduled(meta: dict, as_of: str) -> bool:
+    """date 晚於 as_of ＝還沒到上線日。沒寫或格式不合的 date 照舊立即產出（既有行為）。"""
+    d = str(meta.get("date", ""))[:10]
+    return bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)) and d > as_of
+
+
+def unlink_pending(body: str, pending: set) -> str:
+    """把指向未上線文章的 markdown 連結還原成純文字（連結字保留）。"""
+    if not pending:
+        return body
+    return re.sub(r"(?<!!)\[([^\]]+)\]\((?:https://basketball\.twtools\.cc)?/articles/([a-z0-9-]+)/?(?:#[^)]*)?\)",
+                  lambda m: m.group(1) if m.group(2) in pending else m.group(0), body)
 
 
 # ---------- per-sport site identity (multi-sport single source of truth) ----------
@@ -3050,6 +3079,7 @@ def render_bb_llms_txt(articles: list, site: dict) -> str:
 - [籃球數據儀表板（首頁）]({base}/)：NBA 東西區排名、台灣職籃戰績、HBL 四強與各聯盟冠軍，一頁掌握。
 - [NBA 戰績]({base}/standings/)：東西區完整排名{standings_season_seg}。
 - [台灣職籃戰績]({base}/tw/)：TPBL 與 P. LEAGUE+ 兩聯盟戰績與冠軍。
+- [TPBL 完整賽程表]({base}/tpbl-schedule/)：TPBL 例行賽每一場的日期、時間、對戰、場館與比分。
 - [HBL 高中籃球]({base}/hbl/)：男甲、女甲四強最終名次與冠軍戰。
 - [數據總覽]({base}/data/)：所有數據頁入口。
 - [文章總覽]({base}/articles/)：深度特刊列表——以可查證數據為底的長文分析，每篇附統計表格。
@@ -3093,9 +3123,17 @@ def _build_sport_site(articles: list, sport: str):
 
 # ---------- main build ----------
 
-def build():
+def build(as_of=None):
+    as_of = as_of or build_as_of()
     # articles/ 不存在＝零文章（git 不追蹤空目錄；.gitkeep 已補，這裡再防一層）
     SRC.mkdir(parents=True, exist_ok=True)
+
+    pending = set()
+    for md_path in sorted(SRC.glob("*/index.md")):
+        meta, _ = parse_frontmatter(md_path.read_text(encoding="utf-8"))
+        slug = str(meta.get("slug", md_path.parent.name))
+        if slug in DRAFT_EXCLUDE or is_scheduled(meta, as_of):
+            pending.add(slug)
 
     articles = []
     for d in sorted(SRC.iterdir()):
@@ -3117,9 +3155,13 @@ def build():
         if slug in DRAFT_EXCLUDE:
             print(f"⏭  skip draft (pending review, excluded): {slug}")
             continue
+        if is_scheduled(meta, as_of):
+            print(f"⏳ scheduled: {slug} → {meta['date']}（今天 {as_of}，到日期才產出）")
+            continue
 
         if meta.get("type") == "daily":
             body = strip_medium_guide(body)
+        body = unlink_pending(body, pending)
         body = inject_inline_images(body)
         body = strip_h1(body)
 

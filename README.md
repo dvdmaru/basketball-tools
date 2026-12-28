@@ -23,6 +23,8 @@
 1. **數據自動更新**：`scripts/fetch-*.py` 抓公開資料 → `leagues/*.json` 快照
 2. **文章管線**:`articles/<slug>/index.md` + `cover.png` → `build-articles.py` → 靜態頁
    （FAQ「### 問句？」自動鏡射 FAQPage JSON-LD；`config/draft-exclude.json` 草稿 gate）
+   （到日期才上線：frontmatter 的 `date` 晚於台北今天就不產出，由每日重建自動放上；
+   連到它的連結會先還原成純文字。預覽全部用 `ARTICLES_AS_OF=9999-12-31`）
 3. **Worker 部署**：`public-basketball/` 整包上 CF Workers；每日 GH Actions
    （`.github/workflows/basketball-daily.yml`，`workflow_dispatch` 可手動觸發）
 
