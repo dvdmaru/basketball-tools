@@ -59,6 +59,10 @@ COVERS = [
     ("uba-beginner-guide", "大專籃球 · UBA 入門", "四個組別<br>兩個級別", "115 學年度　·　男一級 16 隊，女一級 11 隊"),
     ("hbl-finals-guide", "HBL · 115 學年度總決賽", "3 月 13、14 日<br>小巨蛋見", "男女各四隊　·　八強單循環取前四"),
     ("basketball-terms-english-chinese", "新手村 · 籃球術語英文", "同一個 PF<br>兩個意思", "位置欄是大前鋒　·　數據欄是個人犯規"),
+    ("kbl-beginner-guide", "國際籃球 · 韓國職籃 KBL", "第四節<br>只能上一名洋將", "10 隊　·　每隊 54 場　·　前 6 名進季後賽"),
+    ("nbl-australia-beginner-guide", "國際籃球 · 澳洲職籃 NBL", "澳洲職籃<br>第 5 名要連贏 2 場", "10 隊　·　每隊 33 場　·　前 6 名有機會爭冠"),
+    ("euroleague-beginner-guide", "國際籃球 · 歐洲籃球聯賽", "歐洲籃球聯賽<br>不是國家隊比賽", "20 隊　·　每隊 38 場　·　前 6 名直接進八強"),
+    ("cba-beginner-guide", "國際籃球 · 中國職籃 CBA", "中國職籃<br>四位台灣球員", "20 隊　·　每隊 46 場　·　前 12 名進季後賽"),
     ("hbl-league-guide", "HBL · 115 學年度指南",
      "八強名單出爐<br>四強進小巨蛋",
      "115 學年度　·　1 月 12 日在板橋開打"),
@@ -403,7 +407,8 @@ def main():
     root = os.path.dirname(here)
     league_tag = {"nba": "NBA", "tpbl": "TPBL", "plg": "PLG", "hbl": "HBL",
                   "taiwan": "台灣籃球", "easl": "EASL",
-                  "heping": "台灣籃球", "uba": "UBA", "fiba": "國際籃球", "basketball": "籃球"}
+                  "heping": "台灣籃球", "uba": "UBA", "fiba": "國際籃球", "basketball": "籃球",
+                  "kbl": "國際籃球", "nbl": "國際籃球", "euroleague": "國際籃球", "cba": "國際籃球"}
     args = sys.argv[1:]
     if "--self-test" in args:
         return self_test()
