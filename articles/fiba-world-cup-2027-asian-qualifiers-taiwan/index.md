@@ -78,7 +78,11 @@ E 組的敘利亞目前 2 勝 8 敗，剩下兩場全贏也只有 4 勝，已經
 
 世界盃正賽則是 [2027 年 8 月 27 日到 9 月 12 日，在卡達杜哈舉行](https://www.fiba.basketball/en/events/fiba-basketball-world-cup-2027)。
 
-至於下一次什麼時候能替中華隊加油，截至 2026 年 12 月 28 日，在 FIBA 公開賽程上還沒查到中華隊下一項正式賽事的對戰。
+## 亞洲盃和世界盃資格賽是兩回事
+
+搜尋「籃球亞洲盃」，常會看到這項世界盃資格賽，其實是兩個不同的賽事。世界盃亞洲區資格賽爭的是 2027 年世界盃門票；亞洲盃是亞洲的錦標賽，上一屆 [2025 年 8 月在沙烏地阿拉伯吉達打完，澳洲奪冠](https://www.fiba.basketball/en/events/fiba-asiacup-2025/news/australia-complete-fiba-asia-cup-three-peat)，下一屆是 2029 年。
+
+中華隊的下一個目標就在這裡。中華隊[已經確定參加 2029 亞洲盃資格賽](https://www.fiba.basketball/en/events/fiba-asia-cup-2029-pre-qualifiers/news/24-team-fiba-asia-cup-2029-qualifiers-cast-confirmed)，不必先打前期資格賽，但還是要從資格賽打進正賽。依 FIBA 2026 年 12 月的決議，[2029 年各洲國家盃的資格賽都從 2028 年 2 月開始](https://about.fiba.basketball/en/news/fiba-central-board-praises-global-impact-of-womens-world-cup-2026)；截至 2026 年 12 月 28 日，還沒查到分組和對戰。
 
 ## 常見問題
 
@@ -99,5 +103,6 @@ E 組的敘利亞目前 2 勝 8 敗，剩下兩場全贏也只有 4 勝，已經
 - [FIBA：亞洲區資格賽賽程與比分](https://reports.fiba.basketball/api/view.php?file=2027%2FFIBA+Basketball+World+Cup+2027+Asian+Qualifiers%2Fcompetition-schedule.pdf)
 - [FIBA：亞洲區資格賽戰績與晉級說明](https://www.fiba.basketball/en/events/fiba-basketball-world-cup-2027-asian-qualifiers/standings)
 - [FIBA：2027 籃球世界盃](https://www.fiba.basketball/en/events/fiba-basketball-world-cup-2027)
+- FIBA：[2029 亞洲盃資格賽 24 隊名單](https://www.fiba.basketball/en/events/fiba-asia-cup-2029-pre-qualifiers/news/24-team-fiba-asia-cup-2029-qualifiers-cast-confirmed)、[2028 年 2 月開打的決議](https://about.fiba.basketball/en/news/fiba-central-board-praises-global-impact-of-womens-world-cup-2026)
 
 以上來源於 2026 年 12 月 28 日核對。
