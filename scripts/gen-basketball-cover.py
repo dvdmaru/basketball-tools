@@ -52,9 +52,16 @@ COVERS = [
     ("taiwan-hoops-two-leagues", "台灣職籃 · 並立格局",
      "為什麼有<br>兩個聯盟",
      "TPBL 7 隊 × PLG 4 隊　·　賽程與制度分開看"),
+    ("heping-basketball-gymnasium-guide", "台灣職籃 · 和平籃球館", "停車到 23 時<br>晚場先牽車", "190 個汽車位　·　捷運步行約 10 到 12 分鐘"),
+    ("tpbl-playoffs-format-2026-27", "TPBL · 2026-27 季後賽", "寫三戰兩勝<br>最多只打兩場", "前三名直接進四強　·　第四、五名打挑戰賽"),
+    ("fiba-world-cup-2027-asian-qualifiers-taiwan", "國際賽 · 世界盃資格賽", "兩度擊敗韓國<br>仍排第四", "中華隊 2 勝 4 敗　·　亞洲剩 3 席"),
+    ("basketball-court-dimensions", "籃球規則 · 球場尺寸", "罰球線幾公尺<br>看從哪裡量", "從底線量 5.80　·　從籃板量 4.60"),
+    ("uba-beginner-guide", "大專籃球 · UBA 入門", "四個組別<br>兩個級別", "115 學年度　·　男一級 16 隊，女一級 11 隊"),
+    ("hbl-finals-guide", "HBL · 115 學年度總決賽", "3 月 13、14 日<br>小巨蛋見", "男女各四隊　·　本屆票務還沒公布"),
+    ("basketball-terms-english-chinese", "新手村 · 籃球術語英文", "同一個 PF<br>兩個意思", "位置欄是大前鋒　·　數據欄是個人犯規"),
     ("hbl-league-guide", "HBL · 115 學年度指南",
-     "資格賽在桃園<br>四強進小巨蛋",
-     "115 學年度　·　男、女生組晉級路徑不同"),
+     "八強名單出爐<br>四強進小巨蛋",
+     "115 學年度　·　1 月 12 日在板橋開打"),
     ("hbl-115-qualifier-schedule-guide", "HBL · 115 男生組資格賽",
      "男生組第一<br>仍要闖關",
      "男生組 27 隊爭 8 席　·　女生組取 4 隊晉級"),
@@ -395,7 +402,8 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.dirname(here)
     league_tag = {"nba": "NBA", "tpbl": "TPBL", "plg": "PLG", "hbl": "HBL",
-                  "taiwan": "台灣籃球", "easl": "EASL"}
+                  "taiwan": "台灣籃球", "easl": "EASL",
+                  "heping": "台灣籃球", "uba": "UBA", "fiba": "國際籃球", "basketball": "籃球"}
     args = sys.argv[1:]
     if "--self-test" in args:
         return self_test()
