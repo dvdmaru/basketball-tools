@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  basketball-tools：每天 11:30（本機時區＝台北）在 Mac 上抓 PLG 戰績，寫進 GitHub Actions 變數。
+  basketball-tools：每天 11:30（本機時區＝台北）在 Mac 上抓 PLG 戰績，寫進 GitHub Actions 變數，再觸發 basketball-daily 工作流。
   安裝（一次）：
     cp ops/launchd/cc.twtools.basketball.plg-fetch.plist ~/Library/LaunchAgents/
     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/cc.twtools.basketball.plg-fetch.plist
