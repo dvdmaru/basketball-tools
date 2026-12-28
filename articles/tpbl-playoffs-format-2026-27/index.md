@@ -59,7 +59,7 @@ topic_ref: "2026-12-28:edge-batch1"
 
 ## 勝率一樣，誰排前面？
 
-第三和第四、第五和第六只差一名，待遇就完全不同。遇到同勝率時，[規章的比較順序](https://assets.tpbl.basketball/frontend/TPBL%E8%B3%BD%E5%8B%99%E8%A6%8F%E7%AB%A0.pdf?v=20261016012)是整體戰績、對戰勝負、對戰分差、全季分差。勝率已經一樣時，實際先比的就是對戰勝負。如果還是分不出來，就抽籤決定其他統計項目的比較順序。
+第三和第四、第五和第六只差一名，待遇就完全不同。遇到同勝率時，[規章的比較順序](https://assets.tpbl.basketball/frontend/TPBL%E8%B3%BD%E5%8B%99%E8%A6%8F%E7%AB%A0.pdf?v=20261016012)是整體戰績、對戰勝負、對戰分差、全季分差。各隊都打滿 36 場、勝率又一樣時，實際先比的就是對戰勝負。如果還是分不出來，就抽籤決定其他統計項目的比較順序。
 
 所以和名次相近的球隊交手時，除了輸贏，分差也值得留意。
 
@@ -85,7 +85,7 @@ topic_ref: "2026-12-28:edge-batch1"
 
 ## 資料來源
 
-- [TPBL 賽務規章](https://assets.tpbl.basketball/frontend/TPBL%E8%B3%BD%E5%8B%99%E8%A6%8F%E7%AB%A0.pdf?v=20261016012)：2026 年 10 月 16 日修訂版，第 5 至 14 條
+- [TPBL 賽務規章](https://assets.tpbl.basketball/frontend/TPBL%E8%B3%BD%E5%8B%99%E8%A6%8F%E7%AB%A0.pdf?v=20261016012)：2026 年 10 月 16 日修訂版，「競賽規則」第一章第 5 至 14 條
 - [TPBL 2026-27 賽程公告](https://tpbl.basketball/news/457)
 - [TPBL 官方賽程與賽果](https://tpbl.basketball/schedule)：2024-25、2025-26 兩季季後賽逐場比分（頁面上方可切換賽季）
 - [運動視界：TPBL 挑戰賽制整理](https://www.sportsv.net/articles/122774)

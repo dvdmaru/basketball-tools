@@ -57,7 +57,7 @@ COVERS = [
     ("fiba-world-cup-2027-asian-qualifiers-taiwan", "國際賽 · 世界盃資格賽", "兩度擊敗韓國<br>仍排第四", "中華隊 2 勝 4 敗　·　亞洲剩 3 席"),
     ("basketball-court-dimensions", "籃球規則 · 球場尺寸", "罰球線幾公尺<br>看從哪裡量", "從底線量 5.80　·　從籃板量 4.60"),
     ("uba-beginner-guide", "大專籃球 · UBA 入門", "四個組別<br>兩個級別", "115 學年度　·　男一級 16 隊，女一級 11 隊"),
-    ("hbl-finals-guide", "HBL · 115 學年度總決賽", "3 月 13、14 日<br>小巨蛋見", "男女各四隊　·　本屆票務還沒公布"),
+    ("hbl-finals-guide", "HBL · 115 學年度總決賽", "3 月 13、14 日<br>小巨蛋見", "男女各四隊　·　八強單循環取前四"),
     ("basketball-terms-english-chinese", "新手村 · 籃球術語英文", "同一個 PF<br>兩個意思", "位置欄是大前鋒　·　數據欄是個人犯規"),
     ("hbl-league-guide", "HBL · 115 學年度指南",
      "八強名單出爐<br>四強進小巨蛋",

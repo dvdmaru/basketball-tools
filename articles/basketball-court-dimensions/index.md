@@ -57,7 +57,7 @@ NBA 的場地確實比較大，全場是 28.65 × 15.24 公尺，長了 0.65 公
 
 **先量空地。** 全場含線要 28.1 × 15.1 公尺，界外還得留緩衝。[FIBA 規則](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf)要求四周至少 2 公尺內沒有障礙物，所以整塊地至少要 32 × 19 公尺。
 
-**放不下全場，就考慮半場。** 五人制的半場大約是 14 × 15 公尺。如果要辦三對三，[FIBA 3x3 場地](https://fiba3x3.basketball/docs/FIBA%203x3%20Basketball%20Rules%20-%20Short%20-%20Yellow%20Version.pdf)是寬 15、長 11 公尺，不能直接拿五人制半場的長度套用。
+**放不下全場，就考慮半場。** 五人制的半場大約是 14 × 15 公尺。如果要辦三對三，[FIBA 3x3 場地](https://fiba3x3.basketball/docs/FIBA%203x3%20Basketball%20Rules%20-%20Short%20-%20Yellow%20Version.pdf)標準是寬 15、長 11 公尺，和五人制半場的長度不同。
 
 **照順序放樣。** 以下採 [FIBA 規格](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf)的五人制場地：
 

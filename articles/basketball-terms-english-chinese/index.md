@@ -42,10 +42,10 @@ topic_ref: "2026-12-28:edge-batch1"
 | putback | 補籃 | 搶到進攻籃板後馬上再得分 |
 | jump shot | 跳投 | 跳起來出手 |
 | pull-up jump shot | 急停跳投 | 運球中突然停下來跳投 |
-| step-back jump shot | 後撤步跳投 | 先假裝往籃框切，再停下後退一步拉開空間出手 |
+| step-back jump shot | 後撤步跳投 | 通常先假裝往籃框切，再停下後退一步拉開空間出手 |
 | fade-away jump shot | 後仰跳投 | 往遠離籃框的方向跳著出手，可向正後方或側面 |
 | turn-around jump shot | 轉身跳投 | 背對籃框接球，跳起時在空中轉身出手 |
-| floating jump shot | 拋投 | 單腳起跳、不停步的高弧度出手，比上籃離框遠，常用來躲封阻 |
+| floating jump shot | 拋投 | 單腳起跳、不停步出手，通常比上籃離框遠、弧度高，用來躲封阻 |
 | hook shot | 勾射 | 側身對籃框，用離框較遠的手把球從頭上勾出去 |
 | Euro step | 歐洲步 | 收球後跨兩大步，一步往一邊、下一步往另一邊 |
 
@@ -72,34 +72,35 @@ topic_ref: "2026-12-28:edge-batch1"
 | double-teaming | 包夾 | 兩名防守者同時守一個人 |
 | help and recover | 協防後回防 | 離開自己的人去幫隊友守，再趕回來 |
 | full-court press | 全場緊迫 | 對手還在自己的後場，就開始防守施壓 |
-| buzzer beater | 壓哨球 | 比賽最後幾秒、鈴響前投進的球 |
+| buzzer beater | 壓哨球 | 鈴響前最後一刻出手並投進的球 |
 | sixth man | 第六人 | 第一個從板凳上場替換先發的球員 |
 
 ## 規則：哨音響了之後
 
-罰球、節、延長賽與違反運動精神犯規的英文名稱出自 [FIBA 籃球規則 2026](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf)。
+罰球、節、延長賽與 disruptive foul 的英文名稱出自 [FIBA 籃球規則 2026](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf)。
 
 | 英文（縮寫） | 台灣說法 | 一句話意思 |
 |---|---|---|
 | traveling | [走步](/articles/traveling-gather-steps-basics/) | 拿著球沒有運球，腳步超過規則允許的範圍 |
-| double dribble | [二次運球](/articles/dribble-ends-double-dribble-basics/) | 運球結束後又重新運球 |
-| backcourt violation | 回場違例 | [球過半場後又被自己人帶回或傳回後場](/articles/ball-returned-to-backcourt-basics/) |
-| three-second violation | [進攻三秒](/articles/offensive-three-seconds-basics/) | 進攻球員在對手禁區裡連續停留超過三秒 |
+| double dribble | [二次運球](/articles/dribble-ends-double-dribble-basics/) | 運球結束後違規再次運球 |
+| backcourt violation | 回場違例 | [控球隊在前場最後碰到球，球回到後場後又由自己人先碰到](/articles/ball-returned-to-backcourt-basics/) |
+| three-second violation | [進攻三秒](/articles/offensive-three-seconds-basics/) | 球隊在前場控球、比賽計時中，隊上球員在對手禁區連續停留超過三秒 |
 | defensive three seconds | 防守三秒 | [NBA 對防守方的三秒規定](/articles/zone-vs-man-defense/) |
 | shot clock | 進攻時間 | [24 秒的進攻時限](/articles/shot-clock-reset-basics/) |
 | goaltending | [妨礙中籃](/articles/goaltending-basket-interference-basics/) | 投籃的球還有機會進時，不合規則地碰到球 |
-| charge | [帶球撞人](/articles/charge-vs-block-basics/) | 持球球員撞上已經站好位置的防守者 |
+| charge | [帶球撞人](/articles/charge-vs-block-basics/) | 持球球員違規撞上已取得合法防守位置的對手 |
 | blocking foul | [阻擋犯規](/articles/charge-vs-block-basics/) | 用不合規則的身體接觸擋住對手前進 |
 | technical foul | [技術犯規](/articles/technical-flagrant-fouls-basics/) | 主要罰不運動精神的行為，或特定違例 |
-| flagrant foul | [惡意犯規](/articles/technical-flagrant-fouls-basics/) | NBA 用語，罰不必要的身體接觸 |
-| unsportsmanlike foul | 違反運動精神犯規 | FIBA 用的犯規名稱 |
+| flagrant foul | [惡意犯規](/articles/technical-flagrant-fouls-basics/) | 罰不必要或過度的身體接觸；NBA 和 FIBA 2026 規則都有，認定標準不同 |
+| disruptive foul | 沒查到固定譯名 | FIBA 2026 規則的名稱，指打斷比賽流暢的不必要接觸，程度比 flagrant foul 輕 |
+| unsportsmanlike foul | 違反運動精神犯規 | FIBA 舊版規則的名稱，2026 版已改用上面兩種 |
 | free throw | 罰球 | 數據表上的 FT 就是它 |
 | jump ball | [跳球](/articles/jump-ball-vs-alternating-possession-basics/) | 裁判把球拋起，兩名對手跳起來爭球 |
 | timeout | [暫停](/articles/timeouts-basics/) | 球隊請求短暫停止比賽 |
 | quarter | 節 | 比賽的第幾節 |
-| overtime | 延長賽 | 規則書中譯本寫作「決勝期」 |
+| overtime | 延長賽 | 正規時間打完平手時加打；舊版規則中譯本寫作「決勝期」 |
 
-flagrant foul 和 unsportsmanlike foul 分屬 NBA 與 FIBA，分級不是同一套，不要直接互換。
+NBA 的 flagrant foul 分一級和二級，FIBA 沒有這樣分，看到同一個詞要先分清楚是哪一套規則。
 
 ## 數據：box score 上的欄位
 
@@ -134,7 +135,7 @@ BLK 的 block 是阻攻，blocking foul 則是阻擋犯規，兩回事。如果�
 | true shooting（TS%） | [真實命中率](/articles/true-shooting-basics/) | 兩分、三分、罰球一起算的得分效率 |
 | effective field goal（eFG%） | [有效命中率](/articles/true-shooting-basics/) | 投籃命中率中，三分球多算半球 |
 | usage rate（USG%） | [使用率](/articles/usage-rate-pie-basics/) | 在場時用掉球隊多少比例的進攻 |
-| points in the paint | [禁區得分](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-statisticians-manual-2024-v2.pdf) | 在禁區拿的分數 |
+| points in the paint | [禁區得分](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-statisticians-manual-2024-v2.pdf) | 在禁區內出手投進的分數，不含罰球 |
 | points off turnovers | [利用失誤得分](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-statisticians-manual-2024-v2.pdf) | 利用對手失誤拿的分數 |
 | second chance points | [二次進攻得分](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-statisticians-manual-2024-v2.pdf) | 搶到進攻籃板後拿的分數 |
 | bench points | [替補得分](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-statisticians-manual-2024-v2.pdf) | 全隊得分扣掉先發五人的得分 |
@@ -157,7 +158,7 @@ BLK 的 block 是阻攻，blocking foul 則是阻擋犯規，兩回事。如果�
 
 ### 上籃和灌籃的英文是什麼？
 
-上籃是 lay-up，灌籃是 dunk。在空中接球直接完成的叫 alley-oop。
+上籃是 lay-up，灌籃是 dunk。在空中接到傳球、落地前直接上籃或灌籃，叫 alley-oop。
 
 ### eFG% 和 TS% 差在哪？
 

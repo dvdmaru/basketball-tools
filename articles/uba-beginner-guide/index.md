@@ -26,7 +26,7 @@ UBA 的全名是[大專籃球運動聯賽](https://www.ssu.org.tw/SportsEvent?ty
 
 **「第一級或第二級」看的是球隊上一季成績。** 這是公開組內部的分級，[男子第一級的名額](https://website.ncyu.edu.tw/sport/Subject/Detail/246771?nodeId=54988)給上一季第一級前 12 名，加上第二級前 4 名；女子則是第一級前 10 名，加上第二級前 2 名。規程草案寫女子第一級編制為 12 隊，但[本季官方隊伍名單](https://uba.tw/115/公開女一級/Schedule/Schedule)是 11 隊，差異原因查不到。
 
-另外，[公開組球員須在民國 91 年（2002 年）9 月 1 日以後出生](https://website.ncyu.edu.tw/sport/Subject/Detail/246771?nodeId=54988)；報名過職業聯盟、SBL 或 WSBL 比賽的球員，不能打 UBA。每校每組最多一隊（新合併的學校三年內可用原校區名義報名），每人只能報一組。
+另外，[公開組球員須在民國 91 年（2002 年）9 月 1 日（含）以後出生](https://website.ncyu.edu.tw/sport/Subject/Detail/246771?nodeId=54988)；報名過職業聯盟、SBL 或 WSBL 比賽的球員，不能打 UBA。每校每組最多一隊（新合併的學校三年內可用原校區名義報名），每人只能報一組。
 
 ## 第一級怎麼打到冠軍
 
@@ -45,7 +45,7 @@ UBA 的全名是[大專籃球運動聯賽](https://www.ssu.org.tw/SportsEvent?ty
 以下是[籃球筆記開季時整理的賽程](https://basketball.biji.co/index.php?q=news&act=info&id=46006)：
 
 - **女子預賽第三階段：** 2027 年 1 月 7 日到 10 日，在臺灣科大。
-- **男子預賽第四階段：** 1 月 15 日到 18 日，場地是政治大學和另一處，後者開季時未定。
+- **男子預賽第四階段：** 1 月 15 日到 18 日，在[政治大學和臺灣藝大](https://uba.tw/115/公開男一級/Schedule/Schedule)。
 - **男子八強複賽：** 2 月 18 日到 25 日，在臺北體育館，2 月 22 日休兵。
 - **女子六強複賽：** 2 月 27 日到 3 月 4 日，場地開季時未定。
 - **男女決賽：** 3 月 27、28 日。
@@ -85,7 +85,7 @@ University Basketball Association，中文是「大專籃球運動聯賽」。
 ## 資料來源
 
 - [大專體總：UBA 賽事介紹](https://www.ssu.org.tw/SportsEvent?type=3658b588-6ff8-4024-93c3-f6148cedc1ac)
-- [115 學年度競賽規程](https://website.ncyu.edu.tw/sport/Subject/Detail/246771?nodeId=54988)：嘉義大學體育室張貼，檔案標示為草案，第 3、5、8、9、10 條
+- [115 學年度競賽規程](https://website.ncyu.edu.tw/sport/Subject/Detail/246771?nodeId=54988)：嘉義大學體育室張貼，檔案標示為草案，第 3、5、7、8、9、10 條
 - UBA 官方成績網：[男一級](https://uba.tw/115/公開男一級/Schedule/Schedule)、[女一級](https://uba.tw/115/公開女一級/Schedule/Schedule)
 - [籃球筆記：115 學年度開季賽程與轉播整理](https://basketball.biji.co/index.php?q=news&act=info&id=46006)
 - [教育部：113 學年度總決賽](https://www.edu.tw/News_Content.aspx?n=9E7AC85F1954DDA8&s=27FC856DFBAEAD62)、[大專體總：114 學年度男一級冠軍](https://www.ssu.org.tw/News/Detail/fac92615-3c54-4684-8664-b9c9ad483099?Type=c99e6d1d-4e4e-4f91-a292-dd5db3b9150e)、[公視：114 學年度女一級冠軍](https://news.pts.org.tw/article/804428)
