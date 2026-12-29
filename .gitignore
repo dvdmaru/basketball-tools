@@ -5,6 +5,9 @@
 # claude code session worktrees / scratch — never commit
 /.claude/
 
+# CI 跨次部署記住的快照（actions/cache），不進版控
+/.snapshot-cache/
+
 # python / os / tooling
 __pycache__/
 *.pyc

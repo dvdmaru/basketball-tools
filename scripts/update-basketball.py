@@ -26,6 +26,7 @@ import glob
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import time
@@ -74,6 +75,55 @@ def _latest_snapshot(pattern, leagues_dir=None):
         return None
 
 
+# ── 跨次部署記住最後一份好快照 ─────────────────────────────────────────
+# 每日快照不 commit，repo 內只有舊的（多半是上季終局）；沒有這層，「沿用既有快照」就是退回上季。
+# CI 用 actions/cache 保存 SNAPSHOT_CACHE_DIR 這個資料夾；本機沒設這個變數＝整段不作用。
+SNAPSHOT_FAMILIES = ("nba-standings-*.json", "nba-games-*.json", "nba-cup-*.json",
+                     "tw-hoops-*.json", "tpbl-schedule-*.json", "hbl-[0-9]*.json")
+
+
+def _newest_valid(directory, pattern):
+    """回 (檔名, 資料日期, 路徑)；讀不懂或沒有日期的檔一律跳過。"""
+    best = None
+    for p in pathlib.Path(directory).glob(pattern):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            asof = str(d.get("asof") or d.get("asof_taipei_date") or "")[:10]
+            datetime.date.fromisoformat(asof)
+        except (OSError, ValueError, AttributeError):
+            continue
+        if best is None or (p.name, asof) > best[:2]:
+            best = (p.name, asof, p)
+    return best
+
+
+def restore_snapshots(cache_dir, leagues_dir):
+    """抓取前：上次部署記住的快照比 repo 內的新，才放進 leagues/（repo 較新或一樣新時以 repo 為準）。"""
+    restored = []
+    for pattern in SNAPSHOT_FAMILIES:
+        cached, current = _newest_valid(cache_dir, pattern), _newest_valid(leagues_dir, pattern)
+        if cached and (current is None or cached[:2] > current[:2]):
+            shutil.copyfile(cached[2], pathlib.Path(leagues_dir) / cached[0])
+            restored.append(cached[0])
+    return restored
+
+
+def remember_snapshots(leagues_dir, cache_dir):
+    """抓取後：每一類只留目前生效的那一份。"""
+    cache_dir = pathlib.Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    saved = []
+    for pattern in SNAPSHOT_FAMILIES:
+        current = _newest_valid(leagues_dir, pattern)
+        if not current:
+            continue
+        for old in cache_dir.glob(pattern):
+            old.unlink()
+        shutil.copyfile(current[2], cache_dir / current[0])
+        saved.append(current[0])
+    return saved
+
+
 def _asof_age_days(snapshot, key, today):
     try:
         return (today - datetime.date.fromisoformat(str(snapshot.get(key, ""))[:10])).days
@@ -90,9 +140,9 @@ def nba_expected_season(today):
 def nba_season_regression(today=None, snapshot_root=None):
     """季中卻只剩別季的 NBA 戰績快照 → 回原因字串，否則 None。部署前檢查。
 
-    每日抓到的快照只活在那次 CI 裡、不 commit；repo 內留的是上季終局。所以季中只要 ESPN
-    抓取失敗（或欄位缺漏被拒收），「沿用既有快照」拿到的就是上季終局＋冠軍橫幅，推上線會把
-    昨天正確的頁面蓋掉。此時不部署，線上維持上一版。10/25 前不擋：剛開季還沒有完賽場次時，
+    平常 ESPN 抓取失敗（或欄位缺漏被拒收）時，用的是上次部署記住的快照（restore_snapshots）。
+    那份記憶也不在（首次執行、快取被清）時，repo 內只剩上季終局＋冠軍橫幅，推上線會把昨天
+    正確的頁面蓋掉。此時不部署，線上維持上一版。10/25 前不擋：剛開季還沒有完賽場次時，
     上季終局＋開季提示是正常狀態。
     """
     today = today or datetime.date.today()
@@ -137,6 +187,11 @@ def freshness_failures(today=None, snapshot_root=None):
     tw_active = today.month <= 6 or today.month >= 11 or (today.month == 10 and today.day >= 25)
     if tw_active:
         age = _asof_age_days(tw, "asof_taipei_date", today) if tw else None
+        # 單一聯盟連續沿用時快照日期仍是「今天」；要看資料真正來自哪一天，否則永遠不會報
+        for league in ((tw or {}).get("leagues") or {}).values():
+            carried = _asof_age_days(league, "carried_from", today)
+            if age is not None and carried is not None:
+                age = max(age, carried)
         if not tw or tw.get("season") != tw_expected or age is None or age > 10:
             failures.append(f"TPBL／PLG 最新快照距今 {age if age is not None else '未知'} 天（門檻 10 天）")
 
@@ -232,13 +287,20 @@ def main():
 
     print(f"🏀 update-basketball · deploy={args.deploy} · skip_fetch={args.skip_fetch}")
 
-    # 1. 抓資料（全部 fail-soft：斷源時沿用 repo 內既有快照；快照凍結＝頁面 as-of 誠實標示）
+    # 1. 抓資料（全部 fail-soft：斷源時沿用上次部署記住的快照，沒有才用 repo 內的；頁面 as-of 誠實標示）
+    cache_dir = os.environ.get("SNAPSHOT_CACHE_DIR")
     if not args.skip_fetch:
+        if cache_dir:
+            print(f"\n🗃  取回上次部署記住的快照：{'、'.join(restore_snapshots(cache_dir, ROOT / 'leagues')) or '無'}",
+                  flush=True)
         run(script("fetch-nba.py"), "fetch NBA (ESPN)", soft=True)
         run(script("fetch-nba-games.py"), "fetch NBA games (ESPN scoreboard)", soft=True)
         run(script("fetch-nba-cup.py"), "fetch NBA Cup (ESPN scoreboard)", soft=True)
         run(script("fetch-tw-hoops.py"), "fetch TW hoops (TPBL/PLG)", soft=True)
         run(script("fetch-hbl.py"), "fetch HBL", soft=True)
+        if cache_dir:
+            print(f"\n🗃  記住這次的快照：{'、'.join(remember_snapshots(ROOT / 'leagues', cache_dir)) or '無'}",
+                  flush=True)
 
     # 2. 首頁 dashboard + base sitemap（必須在各 generator 之前；會整個覆寫 sitemap）
     run(script("build-articles.py"), "build-articles (homepage + sitemap)")

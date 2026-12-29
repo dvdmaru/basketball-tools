@@ -39,8 +39,8 @@
 | PLG | pleagueofficial.com/standings（server-rendered HTML） | 戰績表直接 parse；總冠軍為 editorial fact（`config/season-facts.json`，附來源）。⚠️ 官網前的 Cloudflare 擋 GitHub runner（2026-10-26 實證）：Charlie 的 Mac 每天 11:30 跑 `scripts/plg-mac-fetch.sh`（launchd plist 在 `ops/launchd/`）把同一支抓取器的結果寫進 repo Actions 變數 `PLG_STANDINGS_OVERRIDE`，CI 自抓失敗時採用（限同季、兩天內；`source` 欄會寫明）；抓完接著觸發 `basketball-daily`，GitHub 自己的定時執行常拖到傍晚以後，只當備援 |
 | HBL | hbl.com.tw `/api/*`（官網未文件化 API） | 總決賽名次、各階段與報名隊數由公開 API 的隊伍層資料推導；歷屆冠軍 `fetch-hbl.py --history`（回溯至 106 學年度） |
 
-所有未文件化介面：UA＋指數退避＋fail-soft（斷源沿用 repo 內快照，頁面 as-of 誠實標示）。
-例外：季中若只剩別季的 NBA 戰績快照（抓取失敗或缺欄位被拒收時就會這樣，因為每日快照不 commit），**禁止部署**、線上維持上一版。
+所有未文件化介面：UA＋指數退避＋fail-soft（斷源沿用上次部署記住的快照，沒有才用 repo 內的，頁面 as-of 誠實標示）。
+每日快照不 commit，由 `basketball-daily.yml` 用 actions/cache 跨次保存。例外：連那份也沒有、季中只剩別季的 NBA 戰績快照時，**禁止部署**、線上維持上一版。
 **basketball-reference 條款明文禁爬，永不使用。**
 
 ## 紅線
