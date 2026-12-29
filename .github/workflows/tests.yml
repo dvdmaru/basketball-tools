@@ -26,3 +26,5 @@ jobs:
       # 本機因為裝了 markdown 所以 40 條全綠，是典型的「本機綠、CI 紅」。
       - run: pip install markdown==3.10.2
       - run: python -m unittest discover -s tests -v
+      # 每日部署也跑這支，沒過就整站不部署；在 PR 先擋下來，不要等合併後才發現
+      - run: python scripts/check-cover-claims.py
