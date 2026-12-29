@@ -66,12 +66,27 @@ def season_label(season_end_year: int) -> str:
     return f"{season_end_year - 1}-{str(season_end_year)[2:]}"
 
 
+def conference_of(conf: dict) -> str:
+    """分區只認明確的名稱或代號；認不得就中止，不猜。
+
+    舊寫法「名稱沒有 East 就算西區」會在 ESPN 改名時把 30 隊全歸西區，總隊數照樣是 30。
+    """
+    known = {"eastern conference": "Eastern", "east": "Eastern",
+             "western conference": "Western", "west": "Western"}
+    hits = {known[v] for v in (str(conf.get(k) or "").strip().lower() for k in ("name", "abbreviation"))
+            if v in known}
+    if len(hits) != 1:
+        raise RuntimeError(f"unknown conference: name={conf.get('name')!r} "
+                           f"abbreviation={conf.get('abbreviation')!r} — ESPN shape changed?")
+    return hits.pop()
+
+
 def fetch_standings(season: int, zh: dict, data=None) -> list:
     data = data if data is not None else call(
         f"https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season={season}&level=2")
     rows = []
     for conf in data.get("children", []):
-        cname = "Eastern" if "East" in conf.get("name", "") else "Western"
+        cname = conference_of(conf)
         for e in conf.get("standings", {}).get("entries", []):
             team = e.get("team", {})
             stats = {s.get("name"): s for s in e.get("stats", [])}
@@ -80,27 +95,37 @@ def fetch_standings(season: int, zh: dict, data=None) -> list:
                 return stats.get(key, {}).get("displayValue", default)
 
             name = team.get("displayName", "")
+
+            def required(key):
+                # 缺值不能當 0：少了敗場的球隊會變成全勝、排到分區第一（真的 0 是字串 "0"）
+                v = stats.get(key, {}).get("displayValue")
+                if v is None or not str(v).strip():
+                    raise RuntimeError(f"{name or team.get('abbreviation')}: missing {key} — ESPN shape changed?")
+                return str(v).strip()
+
             rows.append({
                 "conference": cname,
                 "seed": int(sval("playoffSeed", "0") or 0),
                 "name": name,
                 "name_zh": zh.get(name, name),
                 "abbr": team.get("abbreviation", ""),
-                "wins": int(sval("wins", "0") or 0),
-                "losses": int(sval("losses", "0") or 0),
-                "pct": sval("winPercent", ""),
-                "games_back": ("—" if sval("gamesBehind", "-") in ("-", "0", "")
-                               else sval("gamesBehind")),
+                "wins": int(required("wins")),
+                "losses": int(required("losses")),
+                "pct": required("winPercent"),
+                "games_back": "—" if required("gamesBehind") in ("-", "0") else required("gamesBehind"),
             })
     if len(rows) != 30:
         raise RuntimeError(f"expected 30 teams, got {len(rows)} — ESPN shape changed?")
+    east = sum(r["conference"] == "Eastern" for r in rows)
+    if east != 15:
+        raise RuntimeError(f"expected 15 teams per conference, got East {east} / West {len(rows) - east}")
     # ⚠️ ESPN 的 playoffSeed 是「附加賽後的季後賽種子」不是例行賽名次（2026 實例：太陽
     # 例行賽第 7 但附加賽輸給拓荒者 → seed 8）。頁面/文章要的是例行賽終局排名 →
     # 依勝率重排；同勝率之先後以 seed 為次鍵（經 2026 對照附加賽對位「7th vs 8th
     # Place」標籤，可重現官方名次）。seed 欄保留供對照。
     for conf in ("Eastern", "Western"):
         grp = [r for r in rows if r["conference"] == conf]
-        grp.sort(key=lambda r: (-(r["wins"] / max(r["wins"] + r["losses"], 1)), r["seed"]))
+        grp.sort(key=lambda r: (-(r["wins"] / max(r["wins"] + r["losses"], 1)), r["seed"] or 99))  # 缺 seed＝同勝率時排後面
         for i, r in enumerate(grp):
             r["rank"] = i + 1
     return rows

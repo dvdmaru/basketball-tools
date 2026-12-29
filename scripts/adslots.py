@@ -115,7 +115,12 @@ function watch(s){
     });
   },{threshold:[0,0.5,1]});
   io.observe(s);
-  document.addEventListener('visibilitychange',function(){if(document.hidden&&t){clearTimeout(t);t=null;}});
+  // 回到分頁時版位沒有移動、不會有新的觀察事件，要重新觀察一次，從零再計滿 1 秒
+  document.addEventListener('visibilitychange',function(){
+    if(done)return;
+    if(document.hidden){if(t){clearTimeout(t);t=null;}}
+    else{io.unobserve(s);io.observe(s);}
+  });
 }
 function okUrl(u){try{var x=new URL(u);return x.protocol==='https:'?x:null;}catch(e){return null;}}
 // 圖片主機要在 CSP img-src 裡（見 _headers），否則會被擋成破圖 → 改用文字底圖

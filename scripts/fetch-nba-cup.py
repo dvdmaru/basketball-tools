@@ -107,13 +107,13 @@ def fetch_cup_events(cfg: dict) -> list:
 
 
 def _regulation_points(competitor: dict, periods: int):
-    """前四節得分總和；沒有 linescores 時回 None。"""
+    """前四節得分總和；四節沒有全部拿到數字就回 None（缺一節當 0 會算出假總分；真的 0 分照算）。"""
     ls = competitor.get("linescores") or []
     if len(ls) < 4:
         return None
     try:
-        return int(round(sum(float(x.get("value") or 0) for x in ls[:4])))
-    except (TypeError, ValueError):
+        return int(round(sum(float(x["value"]) for x in ls[:4])))
+    except (KeyError, TypeError, ValueError):
         return None
 
 
@@ -181,9 +181,10 @@ def build_groups(cfg: dict, games: list, zh_by_abbr: dict) -> tuple:
             h2h[winner][loser] = h2h[winner].get(loser, 0) + 1
             # 淨勝分／總得分只算正規時間；進延長賽的場次淨勝分記 0、得分只算前四節
             if row["ot"]:
-                if row["_home_reg"] is None or row["_away_reg"] is None:
-                    # 沒有分節資料就算不出前四節得分：不灌含延長賽的總分進第 3 層，標註待官方
-                    notes.append(f'{row["date"]} {row["_short"] or (a + "@" + h)} 進延長賽但缺分節資料，總得分未計入')
+                if row["_home_reg"] is None or row["_home_reg"] != row["_away_reg"]:
+                    # 分節資料不全，或前四節兩隊不同分（會進延長賽就一定同分）＝資料不可信：
+                    # 不灌含延長賽的總分進第 3 層，標註待官方
+                    notes.append(f'{row["date"]} {row["_short"] or (a + "@" + h)} 進延長賽但缺分節資料或分節對不上，總得分未計入')
                 else:
                     rec[h]["points"] += row["_home_reg"]
                     rec[a]["points"] += row["_away_reg"]

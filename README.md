@@ -40,6 +40,7 @@
 | HBL | hbl.com.tw `/api/*`（官網未文件化 API） | 總決賽名次、各階段與報名隊數由公開 API 的隊伍層資料推導；歷屆冠軍 `fetch-hbl.py --history`（回溯至 106 學年度） |
 
 所有未文件化介面：UA＋指數退避＋fail-soft（斷源沿用 repo 內快照，頁面 as-of 誠實標示）。
+例外：NBA 戰績在季中抓不到或缺欄位時**禁止部署**、線上維持上一版——每日快照不 commit，repo 內只有上季終局，沿用它會把上季戰績推上線。
 **basketball-reference 條款明文禁爬，永不使用。**
 
 ## 紅線

@@ -81,6 +81,29 @@ def _asof_age_days(snapshot, key, today):
         return None
 
 
+def nba_expected_season(today):
+    if today.month <= 6:
+        return f"{today.year - 1}-{str(today.year)[2:]}"
+    return f"{today.year}-{str(today.year + 1)[2:]}"
+
+
+def nba_season_regression(today=None, snapshot_root=None):
+    """季中卻只剩別季的 NBA 戰績快照 → 回原因字串，否則 None。部署前檢查。
+
+    每日抓到的快照只活在那次 CI 裡、不 commit；repo 內留的是上季終局。所以季中只要 ESPN
+    抓取失敗（或欄位缺漏被拒收），「沿用既有快照」拿到的就是上季終局＋冠軍橫幅，推上線會把
+    昨天正確的頁面蓋掉。此時不部署，線上維持上一版。10/25 前不擋：剛開季還沒有完賽場次時，
+    上季終局＋開季提示是正常狀態。
+    """
+    today = today or datetime.date.today()
+    if not (today.month <= 6 or today.month >= 11 or (today.month == 10 and today.day >= 25)):
+        return None
+    leagues_dir = pathlib.Path(snapshot_root) if snapshot_root is not None else ROOT / "leagues"
+    snap = _latest_snapshot("nba-standings-*.json", leagues_dir)
+    got, expected = (snap or {}).get("season"), nba_expected_season(today)
+    return None if got == expected else f"NBA 戰績快照是 {got or '無'}，本季應為 {expected}"
+
+
 def freshness_failures(today=None, snapshot_root=None):
     """無狀態 freshness gate：只讀本次 checkout（fetch 若成功會先更新它）。
 
@@ -94,10 +117,8 @@ def freshness_failures(today=None, snapshot_root=None):
     hbl = _latest_snapshot("hbl-[0-9]*.json", leagues_dir)
 
     failures = []
-    nba_expected = f"{today.year if today.month < 10 else today.year}-{str(today.year + 1)[2:]}"
     # 1–6 月沿用當季結束年；10 月起應已轉向新一季。7–9 月沒有新賽季 freshness 要求。
-    if today.month <= 6:
-        nba_expected = f"{today.year - 1}-{str(today.year)[2:]}"
+    nba_expected = nba_expected_season(today)
     # 2026-27 NBA 例行賽於 10/20 開打；10/1–10/19 的熱身賽不能觸發「資料過期」誤報。
     nba_active = today.month <= 6 or today.month >= 11 or (today.month == 10 and today.day >= 20)
     if nba_active:
@@ -245,6 +266,11 @@ def main():
 
     # 5.（可選）部署；成功後把本次變動頁 ping 給 IndexNow（Bing 系收錄）
     if args.deploy or os.environ.get("CLOUDFLARE_API_TOKEN"):
+        regression = nba_season_regression()
+        if regression:
+            print(f"\n⛔ {regression} → 禁止部署，線上維持上一版", flush=True)
+            print_source_summary()
+            sys.exit(1)
         # pin wrangler 版本：CI 每次跑此步都帶著 CLOUDFLARE_API_TOKEN，
         # 不釘版本 = 供應鏈若中毒可直接偷 token 改寫線上 Worker。
         rc = run(["npx", "wrangler@4.108.0", "deploy", "-c", "wrangler-basketball.jsonc"], "wrangler deploy")
