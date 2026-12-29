@@ -83,7 +83,10 @@ SNAPSHOT_FAMILIES = ("nba-standings-*.json", "nba-games-*.json", "nba-cup-*.json
 
 
 def _newest_valid(directory, pattern):
-    """回 (檔名, 資料日期, 路徑)；讀不懂或沒有日期的檔一律跳過。"""
+    """回 (檔名, 資料日期, 路徑)；讀不懂或沒有日期的檔一律跳過。
+
+    先比檔名再比日期：檔名帶賽季或日期，而各產頁程式就是取 sorted(檔名)[-1]，順序必須一致，
+    否則取回的檔不會被用到。同名檔（例 nba-standings-<season>）才靠資料日期分新舊。"""
     best = None
     for p in pathlib.Path(directory).glob(pattern):
         try:
@@ -109,7 +112,7 @@ def restore_snapshots(cache_dir, leagues_dir):
 
 
 def remember_snapshots(leagues_dir, cache_dir):
-    """抓取後：每一類只留目前生效的那一份。"""
+    """建置全過後：每一類只留目前生效的那一份。"""
     cache_dir = pathlib.Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
     saved = []
@@ -298,9 +301,6 @@ def main():
         run(script("fetch-nba-cup.py"), "fetch NBA Cup (ESPN scoreboard)", soft=True)
         run(script("fetch-tw-hoops.py"), "fetch TW hoops (TPBL/PLG)", soft=True)
         run(script("fetch-hbl.py"), "fetch HBL", soft=True)
-        if cache_dir:
-            print(f"\n🗃  記住這次的快照：{'、'.join(remember_snapshots(ROOT / 'leagues', cache_dir)) or '無'}",
-                  flush=True)
 
     # 2. 首頁 dashboard + base sitemap（必須在各 generator 之前；會整個覆寫 sitemap）
     run(script("build-articles.py"), "build-articles (homepage + sitemap)")
@@ -325,6 +325,10 @@ def main():
               flush=True)
         print_source_summary()
         sys.exit(1)
+
+    # 4.5 建置全過才記住這次的快照：會讓建置失敗的資料不能變成下次斷線時的備援
+    if cache_dir and not args.skip_fetch:
+        print(f"\n🗃  記住這次的快照：{'、'.join(remember_snapshots(ROOT / 'leagues', cache_dir)) or '無'}", flush=True)
 
     # 5.（可選）部署；成功後把本次變動頁 ping 給 IndexNow（Bing 系收錄）
     if args.deploy or os.environ.get("CLOUDFLARE_API_TOKEN"):

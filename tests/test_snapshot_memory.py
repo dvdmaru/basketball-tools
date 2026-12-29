@@ -92,8 +92,22 @@ class SnapshotMemoryTests(unittest.TestCase):
         ub.remember_snapshots(self.leagues, self.cache)
         self.assertEqual(ub._latest_snapshot("nba-games-*.json", self.cache)["v"], "晚")
 
-    def test_main_restores_before_fetch_and_remembers_after(self):
-        for env, want in (({"SNAPSHOT_CACHE_DIR": str(self.cache)}, ["restore", "fetch", "remember"]), ({}, ["fetch"])):
+    def test_failed_build_is_not_remembered(self):
+        def run(args, label, soft=False):
+            if label.startswith("gen TW"):
+                ub.FAILED.append(label)
+            return 0
+        self.addCleanup(ub.FAILED.clear)
+        with mock.patch.dict(ub.os.environ, {"SNAPSHOT_CACHE_DIR": str(self.cache)}), \
+                mock.patch.object(ub, "restore_snapshots", return_value=[]), \
+                mock.patch.object(ub, "remember_snapshots") as remember, \
+                mock.patch.object(ub, "run", side_effect=run), \
+                mock.patch.object(sys, "argv", ["update-basketball.py"]), self.assertRaises(SystemExit):
+            ub.main()
+        remember.assert_not_called()
+
+    def test_main_restores_before_fetch_and_remembers_after_build(self):
+        for env, want in (({"SNAPSHOT_CACHE_DIR": str(self.cache)}, ["restore", "fetch", "build", "remember"]), ({}, ["fetch", "build"])):
             order = []
 
             def log(name, value):
@@ -104,7 +118,7 @@ class SnapshotMemoryTests(unittest.TestCase):
                     mock.patch.object(ub, "restore_snapshots", side_effect=lambda *a: log("restore", [])), \
                     mock.patch.object(ub, "remember_snapshots", side_effect=lambda *a: log("remember", [])), \
                     mock.patch.object(ub, "run", side_effect=lambda a, label, soft=False:
-                                      log("fetch", 0) if label.startswith("fetch ") else 0), \
+                                      log("fetch" if label.startswith("fetch ") else "build", 0)), \
                     mock.patch.object(ub, "freshness_failures", return_value=[]), \
                     mock.patch.object(sys, "argv", ["update-basketball.py"]):
                 for k in ("CLOUDFLARE_API_TOKEN",) + (() if env else ("SNAPSHOT_CACHE_DIR",)):
