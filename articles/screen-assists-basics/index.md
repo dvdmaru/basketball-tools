@@ -34,6 +34,8 @@ Screen Assists 的定義有三個要件。擋人的一方是進攻球員或球�
 
 所以這一欄比較像擋人換到的進球，不是對擋人本身的評分。
 
+傳球另有一欄 Potential Assists，條件設在隊友出手，定義沒有寫投進或投失，見[Potential Assists 要求隊友投進嗎](/articles/potential-assists-basics/)。它數的是傳球，不是擋人。
+
 ## 罰球和 and-one，條目寫到「投籃命中」就停了
 
 定義寫的是 made field goal，沒有提罰球。若 and-one 中的進球符合「擋人直接導致同一名隊友投籃命中」，進球這一層對得上定義；附帶罰球如何影響整個回合的記錄，條目沒交代。
