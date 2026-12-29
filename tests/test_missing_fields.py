@@ -131,7 +131,7 @@ class CupOvertimeTests(unittest.TestCase):
         self.assertEqual((rec["DEN"]["points"], rec["HOU"]["points"], note), (100, 100, ""))
 
     def test_real_zero_quarter_still_counts(self):
-        self.assertEqual(cup._regulation_points({"linescores": self._ls(0, 25, 25, 25)}, 5), 75)
+        self.assertEqual(cup._regulation_points({"linescores": self._ls(0, 25, 25, 25, 10)}, 5), 75)
 
     def test_missing_quarter_is_not_zero(self):
         good = self._ls(25, 25, 25, 25, 8)
@@ -141,6 +141,21 @@ class CupOvertimeTests(unittest.TestCase):
                 self.assertEqual((rec["DEN"]["points"], rec["HOU"]["points"]), (0, 0))
                 self.assertEqual(rec["DEN"]["wins"], 1)  # 勝負仍照最終比分
                 self.assertIn("總得分未計入", note)
+
+    def test_dropped_quarter_is_not_filled_by_overtime(self):
+        # 少了第 3 節、兩隊誤算後恰好同分（25+25+25+10），只比同分擋不住
+        for keep_period in (True, False):
+            ls = [{"value": v, "period": p} for p, v in ((1, 25), (2, 25), (4, 25), (5, 10))]
+            if not keep_period:
+                ls = [{"value": x["value"]} for x in ls]
+            with self.subTest(keep_period=keep_period):
+                rec, note = self._west_a(ls, ls)
+                self.assertEqual((rec["DEN"]["points"], rec["HOU"]["points"]), (0, 0))
+                self.assertIn("總得分未計入", note)
+
+    def test_dropped_quarter_in_double_overtime(self):
+        ls = [{"value": v, "period": p} for p, v in ((1, 25), (2, 25), (4, 25), (5, 10), (6, 10))]
+        self.assertIsNone(cup._regulation_points({"linescores": ls}, 5))
 
     def test_regulation_must_be_tied_to_reach_overtime(self):
         rec, note = self._west_a(self._ls(25, 25, 25, 24, 11), self._ls(25, 25, 25, 25, 8))

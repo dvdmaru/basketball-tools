@@ -109,7 +109,8 @@ def fetch_cup_events(cfg: dict) -> list:
 def _regulation_points(competitor: dict, periods: int):
     """前四節得分總和；四節沒有全部拿到數字就回 None（缺一節當 0 會算出假總分；真的 0 分照算）。"""
     ls = competitor.get("linescores") or []
-    if len(ls) < 4:
+    # 整筆少一節時後面會往前遞補，延長賽得分會被當成第四節：節數要到齊，有節次編號就要正好是 1–4
+    if len(ls) < max(4, periods) or [x.get("period", i) for i, x in enumerate(ls[:4], 1)] != [1, 2, 3, 4]:
         return None
     try:
         return int(round(sum(float(x["value"]) for x in ls[:4])))
