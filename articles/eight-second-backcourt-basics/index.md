@@ -38,6 +38,8 @@ FIBA 也明定中線屬於後場：Article 2.5.2 寫 The centre line is part of 
 
 運球者一腳踩在中線上呢？照 Rule 4 §VI(b) 與 §VI(d) 的文字讀，球還在後場：中線屬於後場，運球時任一隻腳在後場，球就算在後場。
 
+球已經進了前場、又回到後場，己方能不能先碰，是另一條規則，見[NBA 與 FIBA 回場違例判定](/articles/ball-returned-to-backcourt-basics/)。
+
 ## 防守方犯規或踢球，NBA 給新的 8 秒
 
 被打斷時，先翻 Rule 10 §VIII 的第一款例外（EXCEPTION (1)）。它寫的是：防守方踢球或用拳頭擊球、被判個人或技術犯規、被給拖延比賽（delay of game）警告，給新的 8 秒。
