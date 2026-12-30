@@ -8,7 +8,9 @@
 
 跑法：python3 -m unittest discover -s tests -v
 """
+import ast
 import datetime
+import fnmatch
 import importlib.util
 import json
 import pathlib
@@ -140,6 +142,94 @@ class CarriedLeagueFreshnessTests(unittest.TestCase):
     def test_short_carry_or_none_is_green(self):
         self.assertEqual(self._tw_failures(carried_from="2026-12-27"), [])
         self.assertEqual(self._tw_failures(), [])
+
+
+# 刻意不進備援清單的檔：已 commit、不是每日抓取的，斷線時 repo 內那份就是對的
+NOT_DAILY = {"hbl-history.json"}
+
+
+# 變動部分可能的長相：學年度、賽季、日期。清單要全部涵蓋，只涵蓋其中一季等於沒有備援
+SAMPLES = ("114", "2026-27", "2031-01-05")
+
+
+def snapshot_names(source, written_only=False):
+    """程式碼裡提到的 leagues/ 快照檔名（日期、賽季等變動部分以 * 表示）。
+
+    抓兩種：檔名帶變動部分的 .json（例 f"nba-cup-{season}.json"、"tw-hoops-*.json"），
+    以及固定檔名但放在 OUT_DIR 或 "leagues" 底下的；明寫在別的資料夾底下的不算。
+    written_only：只留寫得出來的檔名——字面上就有 * 的是查詢樣式，不可能是寫入的檔名。
+    檔名若改用變數拼出來，這裡看不到。"""
+    def text(node, var="*"):
+        if isinstance(node, ast.JoinedStr):
+            return "".join(v.value if isinstance(v, ast.Constant) else var for v in node.values)
+        return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else ""
+
+    tree = ast.parse(source)
+    in_leagues, elsewhere = set(), set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div) and text(node.right).endswith(".json"):
+            left = ast.unparse(node.left)
+            (in_leagues if left.endswith("OUT_DIR") or "leagues" in left else elsewhere).add(id(node.right))
+    names = set()
+    for node in ast.walk(tree):
+        name = text(node)
+        if not (name.endswith(".json") and name[0].isalpha()) or id(node) in elsewhere:
+            continue
+        if ("*" in name or id(node) in in_leagues) and not (written_only and "*" in text(node, var="")):
+            names.add(name)
+    return names
+
+
+def matches(name, family):
+    return all(fnmatch.fnmatch(name.replace("[0-9]", s[0]).replace("*", s), family) for s in SAMPLES)
+
+
+def unregistered(names):
+    return sorted(n for n in names if n not in NOT_DAILY and not any(matches(n, f) for f in ub.SNAPSHOT_FAMILIES))
+
+
+class SnapshotFamiliesCompleteTests(unittest.TestCase):
+    """新增一種快照卻忘了登記 → 來源斷線時那一頁沒有備援，而且平常不會有任何東西報錯。"""
+    HINT = "請加進 scripts/update-basketball.py 的 SNAPSHOT_FAMILIES（不是每日抓取的檔才加進本檔 NOT_DAILY）"
+
+    @staticmethod
+    def _names(pattern, written_only=False):
+        return {p.name: snapshot_names(p.read_text(encoding="utf-8"), written_only)
+                for p in sorted((ROOT / "scripts").glob(pattern)) if p.name != "update-basketball.py"}
+
+    def test_every_snapshot_used_by_scripts_is_registered(self):
+        missing = {f: unregistered(n) for f, n in self._names("*.py").items() if unregistered(n)}
+        self.assertEqual(missing, {}, self.HINT)
+
+    def test_every_committed_snapshot_is_registered(self):
+        self.assertEqual(unregistered(p.name for p in (ROOT / "leagues").glob("*.json")), [], self.HINT)
+
+    def test_every_family_is_written_by_a_fetcher(self):
+        # 反方向：清單打錯字時那一類永遠取不到。順便證明上面的掃描真的有掃到東西。
+        written = set().union(*self._names("fetch-*.py", written_only=True).values())
+        for family in ub.SNAPSHOT_FAMILIES:
+            with self.subTest(family=family):
+                self.assertTrue(any(matches(n, family) for n in written), f"沒有抓取程式會寫出 {family}")
+
+    def test_gate_catches_a_forgotten_snapshot(self):
+        for code, want in (('path = OUT_DIR / f"wnba-standings-{season}.json"', "wnba-standings-*.json"),
+                           ('path = OUT_DIR / "nba-injuries.json"', "nba-injuries.json"),
+                           ('glob.glob(str(ROOT / "leagues" / "bleague-*.json"))', "bleague-*.json")):
+            with self.subTest(code=code):
+                self.assertEqual(unregistered(snapshot_names(code)), [want])
+
+    def test_scan_ignores_other_folders_and_tells_reads_from_writes(self):
+        for code in ('ROOT / "config" / "sites.json"', 'ROOT / "config" / "sites-*.json"',
+                     'ROOT / "config" / f"sites-{season}.json"'):
+            self.assertEqual(snapshot_names(code), set(), code)
+        read = 'glob.glob(str(OUT_DIR / f"foo-{season}-*.json")); snapshot_guard.newest(str(OUT_DIR / "bar-*.json"))'
+        self.assertEqual(snapshot_names(read), {"foo-*-*.json", "bar-*.json"})
+        self.assertEqual(snapshot_names(read, written_only=True), set())
+        self.assertEqual(snapshot_names('OUT_DIR / f"foo-{season}.json"', written_only=True), {"foo-*.json"})
+
+    def test_family_covering_only_one_season_is_not_enough(self):
+        with mock.patch.object(ub, "SNAPSHOT_FAMILIES", ("foo-2026-27.json",)):
+            self.assertEqual(unregistered({"foo-*.json"}), ["foo-*.json"])
 
 
 if __name__ == "__main__":
