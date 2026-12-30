@@ -8,7 +8,9 @@
 
 跑法：python3 -m unittest discover -s tests -v
 """
+import ast
 import datetime
+import fnmatch
 import importlib.util
 import json
 import pathlib
@@ -140,6 +142,72 @@ class CarriedLeagueFreshnessTests(unittest.TestCase):
     def test_short_carry_or_none_is_green(self):
         self.assertEqual(self._tw_failures(carried_from="2026-12-27"), [])
         self.assertEqual(self._tw_failures(), [])
+
+
+# 刻意不進備援清單的檔：已 commit、不是每日抓取的，斷線時 repo 內那份就是對的
+NOT_DAILY = {"hbl-history.json"}
+
+
+def snapshot_names(source):
+    """程式碼裡提到的 leagues/ 快照檔名（日期、賽季等變動部分以 * 表示）。
+
+    抓兩種：檔名帶變動部分的 .json（例 f"nba-cup-{season}.json"、"tw-hoops-*.json"），
+    以及固定檔名但放在 OUT_DIR 或 "leagues" 底下的。檔名若改用變數拼出來，這裡看不到。"""
+    def text(node):
+        if isinstance(node, ast.JoinedStr):
+            return "".join(v.value if isinstance(v, ast.Constant) else "*" for v in node.values)
+        return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else ""
+
+    names = set()
+    for node in ast.walk(ast.parse(source)):
+        name = text(node)
+        if name.endswith(".json") and "*" in name and name[0].isalpha():
+            names.add(name)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div) and text(node.right).endswith(".json"):
+            left = ast.unparse(node.left)
+            if left.endswith("OUT_DIR") or "leagues" in left:
+                names.add(text(node.right))
+    return names
+
+
+def unregistered(names):
+    def covered(name):
+        sample = name.replace("[0-9]", "2").replace("*", "2")
+        return name in NOT_DAILY or any(fnmatch.fnmatch(sample, f) for f in ub.SNAPSHOT_FAMILIES)
+    return sorted(n for n in names if not covered(n))
+
+
+class SnapshotFamiliesCompleteTests(unittest.TestCase):
+    """新增一種快照卻忘了登記 → 來源斷線時那一頁沒有備援，而且平常不會有任何東西報錯。"""
+    HINT = "請加進 scripts/update-basketball.py 的 SNAPSHOT_FAMILIES（不是每日抓取的檔才加進本檔 NOT_DAILY）"
+
+    @staticmethod
+    def _names(pattern):
+        return {p.name: snapshot_names(p.read_text(encoding="utf-8"))
+                for p in sorted((ROOT / "scripts").glob(pattern)) if p.name != "update-basketball.py"}
+
+    def test_every_snapshot_used_by_scripts_is_registered(self):
+        missing = {f: unregistered(n) for f, n in self._names("*.py").items() if unregistered(n)}
+        self.assertEqual(missing, {}, self.HINT)
+
+    def test_every_committed_snapshot_is_registered(self):
+        self.assertEqual(unregistered(p.name for p in (ROOT / "leagues").glob("*.json")), [], self.HINT)
+
+    def test_every_family_is_written_by_a_fetcher(self):
+        # 反方向：清單打錯字時那一類永遠取不到。順便證明上面的掃描真的有掃到東西。
+        written = set().union(*self._names("fetch-*.py").values())
+        samples = [n.replace("*", "2") for n in written]
+        for family in ub.SNAPSHOT_FAMILIES:
+            with self.subTest(family=family):
+                self.assertTrue(any(fnmatch.fnmatch(s, family) for s in samples), f"沒有抓取程式會寫出 {family}")
+
+    def test_gate_catches_a_forgotten_snapshot(self):
+        for code, want in (('path = OUT_DIR / f"wnba-standings-{season}.json"', "wnba-standings-*.json"),
+                           ('path = OUT_DIR / "nba-injuries.json"', "nba-injuries.json"),
+                           ('glob.glob(str(ROOT / "leagues" / "bleague-*.json"))', "bleague-*.json")):
+            with self.subTest(code=code):
+                self.assertEqual(unregistered(snapshot_names(code)), [want])
+        self.assertEqual(snapshot_names('cfg = ROOT / "config" / "sites.json"'), set())
 
 
 if __name__ == "__main__":
